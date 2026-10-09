@@ -22,12 +22,26 @@ class BowlingStatsApp extends Application.AppBase {
     }
 
     function getInitialView() as [Views] or [Views, InputDelegates] {
-        var menu = buildMainMenu();
-        return [menu, new $.BowlingMainMenuDelegate()];
+        var draft = BowlingActiveGameStore.loadGame();
+        if (draft != null) {
+            var draftGame = draft[BOWLING_ACTIVE_GAME_MODEL] as BowlingGame;
+            var draftUpdatedAt = draft[BOWLING_ACTIVE_GAME_UPDATED_AT] as Number;
+            if (draftGame.isGameComplete() &&
+                BowlingSavedGameStore.isNewestGame(draftGame, draftUpdatedAt) &&
+                BowlingActiveGameStore.clearGame()) {
+                draft = null;
+            }
+        }
+
+        var menu = buildMainMenu(draft != null);
+        return [menu, new $.BowlingMainMenuDelegate(menu, draft)];
     }
 
-    function buildMainMenu() as WatchUi.Menu2 {
+    function buildMainMenu(hasDraft as Boolean) as WatchUi.Menu2 {
         var menu = new WatchUi.Menu2({ :title => bowlingString(Rez.Strings.MainMenuTitle) });
+        if (hasDraft) {
+            menu.addItem(new WatchUi.MenuItem(bowlingString(Rez.Strings.ResumeGame), null, "resumegame", null));
+        }
         menu.addItem(new WatchUi.MenuItem(bowlingString(Rez.Strings.StartNewGame), null, "newgame", null));
         menu.addItem(new WatchUi.MenuItem(bowlingString(Rez.Strings.ViewGames), null, "viewgames", null));
         menu.addItem(new WatchUi.MenuItem(bowlingString(Rez.Strings.Settings), null, "settings", null));

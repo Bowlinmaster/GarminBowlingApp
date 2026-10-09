@@ -328,6 +328,99 @@ function testUnavailablePinEntryModeFallsBackToSimple(logger) {
 }
 
 (:test)
+function testActiveGameDraftRoundTripsPartialGame(logger) {
+    BowlingActiveGameStore.clearGame();
+    var game = new BowlingGame();
+    game.recordThrow(10);
+    game.recordThrow(7);
+
+    var saved = BowlingActiveGameStore.saveGameAt(game, 1770010000);
+    var stored = Application.Storage.getValue(BOWLING_ACTIVE_GAME_STORAGE_KEY) as Lang.ByteArray;
+    var draft = BowlingActiveGameStore.loadGame();
+    var restored = draft == null ? null : draft[BOWLING_ACTIVE_GAME_MODEL] as BowlingGame;
+    var passed = saved && stored.size() == BOWLING_ACTIVE_GAME_RECORD_SIZE &&
+        draft[BOWLING_ACTIVE_GAME_UPDATED_AT] == 1770010000 &&
+        restored.getRecordedRollCount() == 2 &&
+        restored.getRecordedPinsAt(0) == 10 &&
+        restored.getRecordedPinsAt(1) == 7 &&
+        restored.getCurrentFrameNumber() == 2 &&
+        restored.getCurrentBallNumber() == 2;
+    BowlingActiveGameStore.clearGame();
+    return passed;
+}
+
+(:test)
+function testActiveGameDraftTracksUndo(logger) {
+    BowlingActiveGameStore.clearGame();
+    var game = new BowlingGame();
+    game.recordThrow(8);
+    game.recordThrow(2);
+    game.recordThrow(6);
+    game.undoLastThrow();
+
+    BowlingActiveGameStore.saveGameAt(game, 1770010100);
+    var draft = BowlingActiveGameStore.loadGame();
+    var restored = draft[BOWLING_ACTIVE_GAME_MODEL] as BowlingGame;
+    var passed = restored.getRecordedRollCount() == 2 &&
+        restored.getCurrentFrameNumber() == 2 &&
+        restored.getCurrentBallNumber() == 1;
+    BowlingActiveGameStore.clearGame();
+    return passed;
+}
+
+(:test)
+function testActiveGameDraftRestoresCompletedGame(logger) {
+    BowlingActiveGameStore.clearGame();
+    var game = buildPerfectGameForStorageTest();
+    BowlingActiveGameStore.saveGameAt(game, 1770010200);
+
+    var draft = BowlingActiveGameStore.loadGame();
+    var restored = draft[BOWLING_ACTIVE_GAME_MODEL] as BowlingGame;
+    var passed = restored.isGameComplete() && restored.getScore() == 300 &&
+        restored.getRecordedRollCount() == 12;
+    BowlingActiveGameStore.clearGame();
+    return passed;
+}
+
+(:test)
+function testActiveGameDraftRejectsCorruption(logger) {
+    BowlingActiveGameStore.clearGame();
+    var game = new BowlingGame();
+    game.recordThrow(9);
+    BowlingActiveGameStore.saveGameAt(game, 1770010300);
+
+    var stored = Application.Storage.getValue(BOWLING_ACTIVE_GAME_STORAGE_KEY) as Lang.ByteArray;
+    stored[6] = stored[6] ^ 0x01;
+    Application.Storage.setValue(BOWLING_ACTIVE_GAME_STORAGE_KEY, stored);
+    var checksumRejected = BowlingActiveGameStore.loadGame() == null &&
+        Application.Storage.getValue(BOWLING_ACTIVE_GAME_STORAGE_KEY) == null;
+
+    Application.Storage.setValue(BOWLING_ACTIVE_GAME_STORAGE_KEY, "invalid");
+    var wrongTypeRejected = BowlingActiveGameStore.loadGame() == null &&
+        Application.Storage.getValue(BOWLING_ACTIVE_GAME_STORAGE_KEY) == null;
+    BowlingActiveGameStore.clearGame();
+    return checksumRejected && wrongTypeRejected;
+}
+
+(:test)
+function testNewestSavedGameDetectsCompletedDraftRetry(logger) {
+    BowlingSavedGameStore.clearSavedGames();
+    var game = buildPerfectGameForStorageTest();
+    var savedAt = 1770010400;
+    BowlingSavedGameStore.saveGameAt(game, savedAt);
+
+    var differentGame = new BowlingGame();
+    for (var index = 0; index < 20; index++) {
+        differentGame.recordThrow(0);
+    }
+    var passed = BowlingSavedGameStore.isNewestGame(game, savedAt) &&
+        !BowlingSavedGameStore.isNewestGame(game, savedAt + 1) &&
+        !BowlingSavedGameStore.isNewestGame(differentGame, savedAt);
+    BowlingSavedGameStore.clearSavedGames();
+    return passed;
+}
+
+(:test)
 function testSavedGameStoreRejectsMalformedMetadata(logger) {
     var game = buildPerfectGameForStorageTest();
     var record = BowlingSavedGameStore.buildRecord(game, 1770000500);

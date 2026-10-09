@@ -2,6 +2,7 @@
     <string id="AppName">Bowling Stats</string>
     <string id="VisualTestAppName" translatable="false">Bowling Stats Gallery</string>
     <string id="MainMenuTitle">Bowling</string>
+    <string id="ResumeGame">Resume Game</string>
     <string id="StartNewGame">Start New Game</string>
     <string id="ViewGames">View Games</string>
     <string id="Settings">Settings</string>
@@ -47,4 +48,5 @@
     <string id="DiscardSave">Back: Discard</string>
     <string id="DiscardUnsavedGameConfirmation">Discard unsaved game?</string>
     <string id="DiscardCurrentGameConfirmation">Discard current game?</string>
+    <string id="ReplaceCurrentGameConfirmation">Replace current game?</string>
 </strings>

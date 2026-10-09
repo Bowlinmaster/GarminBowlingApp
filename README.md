@@ -28,6 +28,7 @@ standing, so an invalid second roll cannot be entered.
 - Frame-by-frame ten-pin bowling score entry
 - Automatic strike, spare, open-frame, and tenth-frame scoring
 - Live roll and potential-score previews before confirmation
+- Automatic recovery of an unfinished game after an app restart
 - Saved history for up to 500 detailed games
 - Complete scorecard review for individual games
 - Statistics across all games, bowling series, and individual games

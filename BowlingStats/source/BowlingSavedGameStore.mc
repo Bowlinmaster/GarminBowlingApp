@@ -147,6 +147,27 @@ class BowlingSavedGameStore {
         return getMetadataCount(getMetadata());
     }
 
+    static function isNewestGame(game as BowlingGame, savedAtSeconds as Number) as Boolean {
+        var newest = getSavedGame(0);
+        if (newest == null || newest[BOWLING_SAVED_GAME_SAVED_AT] != savedAtSeconds) {
+            return false;
+        }
+
+        var savedGame = newest[BOWLING_SAVED_GAME_MODEL] as BowlingGame;
+        var rollCount = game.getRecordedRollCount();
+        if (savedGame.getRecordedRollCount() != rollCount) {
+            return false;
+        }
+
+        for (var rollIndex = 0; rollIndex < rollCount; rollIndex++) {
+            if (savedGame.getRecordedPinsAt(rollIndex) != game.getRecordedPinsAt(rollIndex)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     static function getAggregateStatistics() as Lang.Dictionary {
         var metadata = getMetadata();
         var gameCount = metadata[BOWLING_SAVED_GAMES_LIFETIME_COUNT_INDEX] as Number;

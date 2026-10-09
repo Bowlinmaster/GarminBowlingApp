@@ -51,6 +51,7 @@ class SimpleEntryView extends WatchUi.View {
         }
 
         if (_game.recordThrow(_selectedPins)) {
+            BowlingActiveGameStore.saveGame(_game);
             resetSelectionToMax();
             WatchUi.requestUpdate();
         }
@@ -58,6 +59,11 @@ class SimpleEntryView extends WatchUi.View {
 
     function undoLastThrow() {
         if (_game.undoLastThrow()) {
+            if (_game.getRecordedRollCount() == 0) {
+                BowlingActiveGameStore.clearGame();
+            } else {
+                BowlingActiveGameStore.saveGame(_game);
+            }
             _saveFailed = false;
             clampSelection();
             WatchUi.requestUpdate();
@@ -73,6 +79,12 @@ class SimpleEntryView extends WatchUi.View {
 
     function requestDiscard() {
         _discardRequested = true;
+    }
+
+    function exitEmptyGame() {
+        if (_onDiscard != null) {
+            _onDiscard.invoke();
+        }
     }
 
     function resetSelectionToMax() {
@@ -374,7 +386,9 @@ class SimpleEntryDelegate extends WatchUi.BehaviorDelegate {
             return true;
         }
 
-        WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
+        if (_view != null) {
+            _view.exitEmptyGame();
+        }
         return true;
     }
 
