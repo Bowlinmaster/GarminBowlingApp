@@ -27,7 +27,10 @@ class SimpleEntryView extends WatchUi.View {
         if (_discardRequested && _onDiscard != null) {
             _discardRequested = false;
             _onDiscard.invoke();
+            return;
         }
+
+        WatchUi.requestUpdate();
     }
 
     function adjustSelection(delta) {

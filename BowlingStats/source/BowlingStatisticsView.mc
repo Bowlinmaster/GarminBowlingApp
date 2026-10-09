@@ -14,6 +14,10 @@ class BowlingStatisticsView extends WatchUi.View {
         _page = 0;
     }
 
+    function onShow() as Void {
+        WatchUi.requestUpdate();
+    }
+
     function nextPage() as Void {
         _page = (_page + 1) % 4;
         WatchUi.requestUpdate();

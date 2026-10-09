@@ -52,6 +52,8 @@ class SavedSeriesListView extends WatchUi.View {
         } else if (_selectedIndex >= _seriesCount) {
             _selectedIndex = _seriesCount - 1;
         }
+
+        WatchUi.requestUpdate();
     }
 
     function onUpdate(dc as Dc) as Void {

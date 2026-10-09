@@ -14,6 +14,10 @@ class SavedSeriesGamesView extends WatchUi.View {
         _itemCount = (seriesSummary[BOWLING_SAVED_SERIES_GAME_COUNT] as Number) + 1;
     }
 
+    function onShow() as Void {
+        WatchUi.requestUpdate();
+    }
+
     function nextItem() as Void {
         _selectedIndex = (_selectedIndex + 1) % _itemCount;
         WatchUi.requestUpdate();

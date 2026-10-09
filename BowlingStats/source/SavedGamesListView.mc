@@ -54,6 +54,8 @@ class SavedGamesListView extends WatchUi.View {
         } else if (_selectedIndex >= _gameCount) {
             _selectedIndex = _gameCount - 1;
         }
+
+        WatchUi.requestUpdate();
     }
 
     function onUpdate(dc) {

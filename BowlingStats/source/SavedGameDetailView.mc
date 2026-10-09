@@ -18,6 +18,10 @@ class SavedGameDetailView extends WatchUi.View {
         loadSelectedGame();
     }
 
+    function onShow() as Void {
+        WatchUi.requestUpdate();
+    }
+
     function nextPage() as Void {
         _page = (_page + 1) % 5;
         WatchUi.requestUpdate();

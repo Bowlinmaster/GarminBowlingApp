@@ -10,6 +10,10 @@ class BowlingHistoryMenuView extends WatchUi.View {
         _selectedIndex = 0;
     }
 
+    function onShow() as Void {
+        WatchUi.requestUpdate();
+    }
+
     function nextItem() as Void {
         _selectedIndex = (_selectedIndex + 1) % 3;
         WatchUi.requestUpdate();
