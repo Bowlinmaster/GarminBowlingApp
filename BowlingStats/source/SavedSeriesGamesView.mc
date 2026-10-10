@@ -32,7 +32,8 @@ class SavedSeriesGamesView extends WatchUi.View {
         if (_selectedIndex == 0) {
             var statisticsView = new BowlingStatisticsView(
                 BowlingSavedGameStore.getSavedSeriesStatistics(_seriesSummary),
-                bowlingString(Rez.Strings.SeriesStatistics)
+                bowlingString(Rez.Strings.SeriesStatistics),
+                true
             );
             WatchUi.pushView(statisticsView, new BowlingStatisticsDelegate(statisticsView), WatchUi.SLIDE_IMMEDIATE);
             return;

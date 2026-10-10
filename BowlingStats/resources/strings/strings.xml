@@ -28,6 +28,8 @@
     <string id="HighGame">High Game</string>
     <string id="LowGame">Low Game</string>
     <string id="Score">Score</string>
+    <string id="TotalPinfall">Total Pinfall</string>
+    <string id="PlusMinus">+/-</string>
     <string id="FirstBallAverage">First Ball Avg</string>
     <string id="Strikes">Strikes</string>
     <string id="StrikeRate">Strike Rate</string>

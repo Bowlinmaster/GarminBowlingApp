@@ -28,7 +28,8 @@ class BowlingHistoryMenuView extends WatchUi.View {
         if (_selectedIndex == 0) {
             var statisticsView = new BowlingStatisticsView(
                 BowlingSavedGameStore.getAggregateStatistics(),
-                bowlingString(Rez.Strings.AllStatistics)
+                bowlingString(Rez.Strings.AllStatistics),
+                false
             );
             WatchUi.pushView(statisticsView, new BowlingStatisticsDelegate(statisticsView), WatchUi.SLIDE_IMMEDIATE);
         } else if (_selectedIndex == 1) {

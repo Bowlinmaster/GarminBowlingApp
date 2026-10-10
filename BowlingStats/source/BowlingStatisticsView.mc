@@ -6,11 +6,13 @@ class BowlingStatisticsView extends WatchUi.View {
     private var _statistics as Lang.Dictionary;
     private var _page as Number;
     private var _title as String;
+    private var _isSeries as Boolean;
 
-    function initialize(statistics as Lang.Dictionary, title as String) {
+    function initialize(statistics as Lang.Dictionary, title as String, isSeries as Boolean) {
         WatchUi.View.initialize();
         _statistics = statistics;
         _title = title;
+        _isSeries = isSeries;
         _page = 0;
     }
 
@@ -29,12 +31,12 @@ class BowlingStatisticsView extends WatchUi.View {
     }
 
     function onUpdate(dc as Dc) as Void {
-        BowlingStatisticsRenderer.draw(dc, _statistics, true, _page, _page + 1, 4, _title);
+        BowlingStatisticsRenderer.draw(dc, _statistics, true, _isSeries, _page, _page + 1, 4, _title);
     }
 }
 
 class BowlingStatisticsRenderer {
-    static function draw(dc as Dc, statistics as Lang.Dictionary, aggregate as Boolean, statisticsPage as Number, displayPage as Number, displayPageCount as Number, title as String) as Void {
+    static function draw(dc as Dc, statistics as Lang.Dictionary, aggregate as Boolean, isSeries as Boolean, statisticsPage as Number, displayPage as Number, displayPageCount as Number, title as String) as Void {
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
 
@@ -56,7 +58,7 @@ class BowlingStatisticsRenderer {
         dc.drawText(centerX, titleY, Graphics.FONT_SMALL, title, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
         if (statisticsPage == 0) {
-            drawSummaryPage(dc, statistics, aggregate, titleY);
+            drawSummaryPage(dc, statistics, aggregate, isSeries, titleY);
         } else if (statisticsPage == 1) {
             drawAccuracyPage(dc, statistics, aggregate, titleY);
         } else if (statisticsPage == 2) {
@@ -68,12 +70,27 @@ class BowlingStatisticsRenderer {
         drawPagePosition(dc, displayPage, displayPageCount);
     }
 
-    private static function drawSummaryPage(dc as Dc, statistics as Lang.Dictionary, aggregate as Boolean, titleY as Number) as Void {
+    private static function drawSummaryPage(dc as Dc, statistics as Lang.Dictionary, aggregate as Boolean, isSeries as Boolean, titleY as Number) as Void {
         var games = statistics[BOWLING_STAT_GAME_COUNT] as Number;
         var labels = [] as Array<String>;
         var values = [] as Array<String>;
 
-        if (aggregate) {
+        if (isSeries) {
+            labels = [
+                bowlingString(Rez.Strings.TotalPinfall),
+                bowlingString(Rez.Strings.PlusMinus),
+                bowlingString(Rez.Strings.AverageScore),
+                bowlingString(Rez.Strings.HighGame),
+                bowlingString(Rez.Strings.LowGame)
+            ];
+            values = [
+                (statistics[BOWLING_STAT_TOTAL_SCORE] as Number).toString(),
+                BowlingStatistics.formatPlusMinus(statistics[BOWLING_STAT_TOTAL_SCORE] as Number, games),
+                BowlingStatistics.formatAverage(statistics[BOWLING_STAT_TOTAL_SCORE] as Number, games),
+                (statistics[BOWLING_STAT_HIGH_SCORE] as Number).toString(),
+                (statistics[BOWLING_STAT_LOW_SCORE] as Number).toString()
+            ];
+        } else if (aggregate) {
             labels = [
                 bowlingString(Rez.Strings.GamesPlayed),
                 bowlingString(Rez.Strings.AverageScore),
@@ -89,11 +106,13 @@ class BowlingStatisticsRenderer {
         } else {
             labels = [
                 bowlingString(Rez.Strings.Score),
+                bowlingString(Rez.Strings.PlusMinus),
                 bowlingString(Rez.Strings.FirstBallAverage),
                 bowlingString(Rez.Strings.Strikes)
             ];
             values = [
                 (statistics[BOWLING_STAT_TOTAL_SCORE] as Number).toString(),
+                BowlingStatistics.formatPlusMinus(statistics[BOWLING_STAT_TOTAL_SCORE] as Number, 1),
                 BowlingStatistics.formatAverage(
                     statistics[BOWLING_STAT_FIRST_BALL_PINS] as Number,
                     statistics[BOWLING_STAT_FIRST_BALL_ATTEMPTS] as Number
@@ -105,7 +124,7 @@ class BowlingStatisticsRenderer {
             ];
         }
 
-        drawRows(dc, labels, values, titleY, aggregate ? 4 : 3);
+        drawRows(dc, labels, values, titleY, isSeries ? 5 : 4);
     }
 
     private static function drawAccuracyPage(dc as Dc, statistics as Lang.Dictionary, aggregate as Boolean, titleY as Number) as Void {

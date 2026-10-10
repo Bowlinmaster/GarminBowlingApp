@@ -159,14 +159,16 @@ class BowlingVisualTestMenuDelegate extends WatchUi.BehaviorDelegate {
             seedSavedGames();
             var statisticsView = new BowlingStatisticsView(
                 BowlingSavedGameStore.getAggregateStatistics(),
-                bowlingString(Rez.Strings.AllStatistics)
+                bowlingString(Rez.Strings.AllStatistics),
+                false
             );
             WatchUi.pushView(statisticsView, new BowlingStatisticsDelegate(statisticsView), WatchUi.SLIDE_IMMEDIATE);
         } else if (id.equals("all-statistics-accuracy")) {
             seedSavedGames();
             var accuracyView = new BowlingStatisticsView(
                 BowlingSavedGameStore.getAggregateStatistics(),
-                bowlingString(Rez.Strings.AllStatistics)
+                bowlingString(Rez.Strings.AllStatistics),
+                false
             );
             accuracyView.nextPage();
             WatchUi.pushView(accuracyView, new BowlingStatisticsDelegate(accuracyView), WatchUi.SLIDE_IMMEDIATE);
@@ -174,7 +176,8 @@ class BowlingVisualTestMenuDelegate extends WatchUi.BehaviorDelegate {
             seedSavedGames();
             var allSparesView = new BowlingStatisticsView(
                 BowlingSavedGameStore.getAggregateStatistics(),
-                bowlingString(Rez.Strings.AllStatistics)
+                bowlingString(Rez.Strings.AllStatistics),
+                false
             );
             allSparesView.nextPage();
             allSparesView.nextPage();
@@ -183,7 +186,8 @@ class BowlingVisualTestMenuDelegate extends WatchUi.BehaviorDelegate {
             seedSavedGames();
             var allCountsView = new BowlingStatisticsView(
                 BowlingSavedGameStore.getAggregateStatistics(),
-                bowlingString(Rez.Strings.AllStatistics)
+                bowlingString(Rez.Strings.AllStatistics),
+                false
             );
             allCountsView.nextPage();
             allCountsView.nextPage();
@@ -192,20 +196,23 @@ class BowlingVisualTestMenuDelegate extends WatchUi.BehaviorDelegate {
         } else if (id.equals("all-statistics-series")) {
             var seriesView = new BowlingStatisticsView(
                 buildSeriesStatistics(),
-                bowlingString(Rez.Strings.SeriesStatistics)
+                bowlingString(Rez.Strings.SeriesStatistics),
+                true
             );
             WatchUi.pushView(seriesView, new BowlingStatisticsDelegate(seriesView), WatchUi.SLIDE_IMMEDIATE);
         } else if (id.equals("series-statistics-accuracy")) {
             var seriesAccuracyView = new BowlingStatisticsView(
                 buildSeriesStatistics(),
-                bowlingString(Rez.Strings.SeriesStatistics)
+                bowlingString(Rez.Strings.SeriesStatistics),
+                true
             );
             seriesAccuracyView.nextPage();
             WatchUi.pushView(seriesAccuracyView, new BowlingStatisticsDelegate(seriesAccuracyView), WatchUi.SLIDE_IMMEDIATE);
         } else if (id.equals("series-statistics-spares")) {
             var seriesSparesView = new BowlingStatisticsView(
                 buildSeriesStatistics(),
-                bowlingString(Rez.Strings.SeriesStatistics)
+                bowlingString(Rez.Strings.SeriesStatistics),
+                true
             );
             seriesSparesView.nextPage();
             seriesSparesView.nextPage();
@@ -213,7 +220,8 @@ class BowlingVisualTestMenuDelegate extends WatchUi.BehaviorDelegate {
         } else if (id.equals("series-statistics-counts")) {
             var seriesCountsView = new BowlingStatisticsView(
                 buildSeriesStatistics(),
-                bowlingString(Rez.Strings.SeriesStatistics)
+                bowlingString(Rez.Strings.SeriesStatistics),
+                true
             );
             seriesCountsView.nextPage();
             seriesCountsView.nextPage();

@@ -627,6 +627,13 @@ function testPerfectGameStatisticsHaveNoSpareAttempts(logger) {
 }
 
 (:test)
+function testStatisticsFormatPlusMinusAgainstTwoHundredAverage(logger) {
+    return BowlingStatistics.formatPlusMinus(620, 3).equals("+20") &&
+           BowlingStatistics.formatPlusMinus(548, 3).equals("-52") &&
+           BowlingStatistics.formatPlusMinus(200, 1).equals("+0");
+}
+
+(:test)
 function testStatisticsSeparateSingleAndMultiPinSpares(logger) {
     var game = new BowlingGame();
     game.recordThrow(9);

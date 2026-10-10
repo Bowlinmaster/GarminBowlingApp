@@ -53,6 +53,7 @@ class SavedGameDetailView extends WatchUi.View {
                 dc,
                 BowlingStatistics.forGame(game),
                 false,
+                false,
                 _page - 1,
                 _page + 1,
                 5,

@@ -133,6 +133,11 @@ class BowlingStatistics {
         return numerator.toString() + "/" + denominator.toString();
     }
 
+    static function formatPlusMinus(totalScore as Number, gameCount as Number) as String {
+        var difference = totalScore - (gameCount * 200);
+        return difference >= 0 ? "+" + difference.toString() : difference.toString();
+    }
+
     static function add(target as Lang.Dictionary, additional as Lang.Dictionary) as Void {
         var targetWasEmpty = target[BOWLING_STAT_GAME_COUNT] == 0;
         target[BOWLING_STAT_GAME_COUNT] += additional[BOWLING_STAT_GAME_COUNT] as Number;
