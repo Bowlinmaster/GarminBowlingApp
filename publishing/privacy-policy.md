@@ -1,16 +1,17 @@
 # Bowling Stats Privacy Policy
 
-**Effective date:** September 16, 2026
+**Effective date:** October 10, 2026
 
 Bowling Stats is a Garmin Connect IQ application for recording ten-pin bowling
 scores on a compatible Garmin device.
 
 ## Information Stored By The App
 
-Bowling Stats stores bowling game results, completion dates and times, and app
-settings locally in the application's private storage on the Garmin device.
-This information is used only to provide scorekeeping and game-history features
-inside the app.
+Bowling Stats stores the rolls in an unfinished game, completed bowling game
+results, completion dates and times, and app settings locally in the
+application's private storage on the Garmin device. This information is used
+only to provide scorekeeping, game recovery, and game-history features inside
+the app.
 
 ## Information Collection And Sharing
 
@@ -22,8 +23,9 @@ app data with the developer or third parties.
 
 Saved games remain on the device until the user clears saved games through the
 app's settings, removes the application, or the device removes the app's stored
-data. Bowling Stats has no remote copy of this information and cannot recover
-deleted games.
+data. An unfinished game remains until it is completed, discarded, or replaced,
+or until the application data is removed. Bowling Stats has no remote copy of
+this information and cannot recover deleted games.
 
 ## Garmin Services
 

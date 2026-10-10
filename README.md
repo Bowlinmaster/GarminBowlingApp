@@ -23,6 +23,11 @@ The score entry screen shows the pending roll and its potential score before
 the roll is confirmed. The available pin count is constrained by the pins still
 standing, so an invalid second roll cannot be entered.
 
+Each confirmed roll is also saved as an in-progress game. If the app closes or
+the watch restarts before the game is completed, **Resume Game** restores the
+recorded rolls. Starting another game while one is in progress requires
+confirmation before the existing game is replaced.
+
 ## Features
 
 - Frame-by-frame ten-pin bowling score entry
@@ -33,6 +38,8 @@ standing, so an invalid second roll cannot be entered.
 - Complete scorecard review for individual games
 - Statistics across all games, bowling series, and individual games
 - Average score, high and low games, and first-ball average
+- Individual-game and series `+/-` relative to a 200 average, with total
+  pinfall shown for each series
 - Strike, spare-conversion, single-pin spare, multi-pin spare, and clean-frame
   rates with made/attempt counts
 - Open-frame totals and other supporting game statistics

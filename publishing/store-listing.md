@@ -3,7 +3,7 @@
 ## App Details
 
 - **Name:** Bowling Stats
-- **Version:** 1.2.0
+- **Version:** 1.3.0
 - **Application type:** Device App
 - **Language:** English
 - **Category:** Select the closest bowling or sports category offered by the
@@ -29,11 +29,15 @@ Features:
 - Fast pin-count entry for every roll
 - Automatic strike, spare, and tenth-frame scoring
 - Live score previews before confirming a roll
+- Automatic recovery of an unfinished game after the app closes or the watch
+  restarts
 - Up to 500 detailed games stored locally on the watch
 - Statistics across all saved games
 - Series grouping for games completed during the same bowling session
 - Series statistics and individual game scorecards
 - Average, high/low game, and first-ball statistics
+- Individual-game and series +/- relative to a 200 average, including total
+  series pinfall
 - Strike, spare, single-pin spare, and multi-pin spare conversion rates
 - Clean-frame percentage and open-frame totals
 - Made/attempt counts displayed alongside percentages
@@ -52,18 +56,16 @@ is planned for a future version.
 
 ## What's New
 
-New in version 1.2.0:
+New in version 1.3.0:
 
-- Expanded detailed game history from 100 to 500 games stored locally on the
-  watch
-- Added paged storage for faster, more memory-efficient saving and loading as
-  game history grows
-- Preserved existing saved games and lifetime statistics through automatic
-  storage migration
-- Expanded compatibility from 37 to 81 Garmin product families, including
-  additional AMOLED and MIP watches
-- Added device-specific layouts and correctly sized launcher icons for newly
-  supported models
+- Added automatic recovery for unfinished games, saving progress after every
+  confirmed roll
+- Added a Resume Game option and confirmation before replacing an unfinished
+  game
+- Added individual-game +/- relative to a score of 200
+- Added total pinfall and +/- relative to a 200 average for bowling series
+- Improved screen restoration after notifications, daily summaries, and other
+  system interruptions
 
 ## Store Links
 
