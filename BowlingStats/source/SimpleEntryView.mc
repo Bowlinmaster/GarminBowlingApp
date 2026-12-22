@@ -100,6 +100,19 @@ class SimpleEntryView extends WatchUi.View {
         var centerX = width / 2;
         var layout = BowlingEntryLayoutProfiles.forDevice(width, height);
 
+        if (_game.isGameComplete()) {
+            BowlingScorecard.drawFinish(dc, _game, _saveFailed);
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            drawCenteredText(dc, centerX, BowlingScorecard.finishActionY(height), layout.finishFont,
+                bowlingString(_saveFailed ? Rez.Strings.RetrySave : Rez.Strings.FinishGame));
+            if (_saveFailed) {
+                drawCenteredText(dc, centerX, BowlingScorecard.discardActionY(height), Graphics.FONT_XTINY,
+                    bowlingString(Rez.Strings.DiscardSave));
+            }
+            drawDiscardHint(dc, width, height, layout);
+            return;
+        }
+
         drawFrameCard(dc, centerX, layout);
         drawPinSelector(dc, width, height, layout);
         drawConfirmHint(dc, width, height, layout);
@@ -185,28 +198,11 @@ class SimpleEntryView extends WatchUi.View {
 
     private function drawPinSelector(dc, width, height, layout) {
         var y = (height / 2) + layout.selectorYOffset;
-        var label = bowlingString(Rez.Strings.PinsDown);
-        if (_saveFailed) {
-            label = bowlingString(Rez.Strings.SaveFailed);
-            dc.setColor(Graphics.COLOR_RED, Graphics.COLOR_TRANSPARENT);
-        } else {
-            dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
-        }
-        dc.drawText(width / 2, y, layout.selectorLabelFont, label, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(width / 2, y, layout.selectorLabelFont, bowlingString(Rez.Strings.PinsDown), Graphics.TEXT_JUSTIFY_CENTER);
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        if (_game.isGameComplete()) {
-            var promptY = y + layout.selectorValueOffset;
-            var prompt = _saveFailed ? bowlingString(Rez.Strings.RetrySave) : bowlingString(Rez.Strings.FinishGame);
-            dc.drawText(width / 2, promptY, layout.finishFont, prompt, Graphics.TEXT_JUSTIFY_CENTER);
-
-            if (_saveFailed) {
-                var discardY = promptY + dc.getFontHeight(layout.finishFont);
-                dc.drawText(width / 2, discardY, layout.selectorLabelFont, bowlingString(Rez.Strings.DiscardSave), Graphics.TEXT_JUSTIFY_CENTER);
-            }
-        } else {
-            dc.drawText(width / 2, y + layout.selectorValueOffset, layout.selectorValueFont, _selectedPins.toString(), Graphics.TEXT_JUSTIFY_CENTER);
-        }
+        dc.drawText(width / 2, y + layout.selectorValueOffset, layout.selectorValueFont, _selectedPins.toString(), Graphics.TEXT_JUSTIFY_CENTER);
     }
 
     private function drawConfirmHint(dc, width, height, layout) {

@@ -37,8 +37,8 @@ class BowlingVisualGalleryView extends WatchUi.View {
         dc.clear();
 
         var cellWidth = _width / 3;
-        var cellHeight = _height / 10;
-        for (var index = 0; index < 30; index++) {
+        var cellHeight = _height / 11;
+        for (var index = 0; index < 31; index++) {
             var column = index % 3;
             var row = (index / 3).toNumber();
             var centerX = (column * cellWidth) + (cellWidth / 2);
@@ -90,7 +90,8 @@ class BowlingVisualTestMenuDelegate extends WatchUi.BehaviorDelegate {
         "pin-tenth-frame",
         "pin-review-frame",
         "pin-review-tenth",
-        "whats-new-pin-entry"
+        "whats-new-pin-entry",
+        "pin-completed-game"
     ];
 
     function initialize(view as BowlingVisualGalleryView) {
@@ -289,6 +290,9 @@ class BowlingVisualTestMenuDelegate extends WatchUi.BehaviorDelegate {
             var review = new SavedGameDetailView(0);
             review.browsePins(id.equals("pin-review-tenth") ? 9 : 0);
             WatchUi.pushView(review, new SavedGameDetailDelegate(review), WatchUi.SLIDE_IMMEDIATE);
+        } else if (id.equals("pin-completed-game")) {
+            var view = new PinEntryView(buildPerfectGame(), method(:keepOpen), method(:keepOpen));
+            WatchUi.pushView(view, new PinEntryDelegate(view), WatchUi.SLIDE_IMMEDIATE);
         } else if (id.equals("whats-new-pin-entry")) {
             WatchUi.pushView(new BowlingWhatsNewView(null), null, WatchUi.SLIDE_IMMEDIATE);
         } else if (id.equals("discard-dialog")) {

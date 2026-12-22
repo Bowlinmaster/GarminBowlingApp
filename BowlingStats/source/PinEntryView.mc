@@ -133,9 +133,9 @@ class PinEntryView extends WatchUi.View {
         var x = point[0];
         var y = point[1];
         if (_game.isGameComplete()) {
-            if (x >= _center - 65 && x <= _center + 65 && y >= 124 && y <= 164) {
+            if (x >= _center - 65 && x <= _center + 65 && y >= 197 && y <= 227) {
                 activate();
-            } else if (_saveFailed && x >= _center - 65 && x <= _center + 65 && y >= 170 && y <= 204) {
+            } else if (_saveFailed && x >= _center - 65 && x <= _center + 65 && y >= 228 && y <= 255) {
                 discard();
             }
             return;
@@ -164,11 +164,11 @@ class PinEntryView extends WatchUi.View {
         dc.clear();
 
         if (_game.isGameComplete()) {
-            drawText(dc, _center, 104, Lang.format(bowlingString(Rez.Strings.ScoreFormat), [_game.getScore()]));
-            drawAction(dc, _center, 144, 130,
+            BowlingScorecard.drawFinish(dc, _game, _saveFailed);
+            drawAction(dc, _center, BowlingScorecard.finishActionY(dc.getHeight()), 130,
                 bowlingString(_saveFailed ? Rez.Strings.PinRetry : Rez.Strings.PinFinish), true);
             if (_saveFailed) {
-                drawAction(dc, _center, 187, 130, bowlingString(Rez.Strings.PinDiscard), false);
+                drawAction(dc, _center, BowlingScorecard.discardActionY(dc.getHeight()), 130, bowlingString(Rez.Strings.PinDiscard), false);
             }
         } else {
             drawText(dc, _center, 38, Lang.format(bowlingString(Rez.Strings.PinFrameBall),
@@ -187,7 +187,7 @@ class PinEntryView extends WatchUi.View {
             drawAction(dc, _center + 44, 223, 78, bowlingString(Rez.Strings.PinDone), _focus == DONE);
         }
 
-        if (_draftFailed || _saveFailed) {
+        if (_draftFailed && !_game.isGameComplete()) {
             drawText(dc, _center, 254, bowlingString(Rez.Strings.SaveFailed));
         }
     }

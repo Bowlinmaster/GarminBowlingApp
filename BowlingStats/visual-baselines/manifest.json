@@ -42,6 +42,7 @@
     { "id": "pin-tenth-frame", "label": "Pin entry on the final ball of the tenth frame", "devices": ["fenix7x"] },
     { "id": "pin-review-frame", "label": "Saved pin game with a partial pickup", "devices": ["fenix7x"] },
     { "id": "pin-review-tenth", "label": "Saved tenth frame with two racks", "devices": ["fenix7x"] },
-    { "id": "whats-new-pin-entry", "label": "Pin Entry startup announcement", "devices": ["fenix7x"] }
+    { "id": "whats-new-pin-entry", "label": "Pin Entry startup announcement", "devices": ["fenix7x"] },
+    { "id": "pin-completed-game", "label": "Pin Entry completed scorecard", "devices": ["fenix7x"] }
   ]
 }

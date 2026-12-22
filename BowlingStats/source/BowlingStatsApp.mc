@@ -74,6 +74,9 @@ class BowlingStatsApp extends Application.AppBase {
             var entryModeLabel = Lang.format(bowlingString(Rez.Strings.EntryModeFormat), [getEntryModeLabel()]);
             menu.addItem(new WatchUi.MenuItem(entryModeLabel, null, "togglemode", null));
         }
+        if (BowlingEntryLayoutProfiles.supportsPinEntry()) {
+            menu.addItem(new WatchUi.MenuItem(bowlingString(Rez.Strings.WhatsNewTitle), null, "whatsnew", null));
+        }
         menu.addItem(new WatchUi.MenuItem(bowlingString(Rez.Strings.ClearSavedGames), null, "cleargames", null));
 
         return menu;

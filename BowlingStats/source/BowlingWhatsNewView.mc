@@ -36,17 +36,22 @@ class BowlingWhatsNewView extends WatchUi.View {
 }
 
 class BowlingWhatsNewDelegate extends WatchUi.BehaviorDelegate {
-    private var _menu as Menu2;
-    private var _delegate as Menu2InputDelegate;
+    private var _menu as Menu2 or Null;
+    private var _delegate as Menu2InputDelegate or Null;
 
-    function initialize(menu as Menu2, delegate as Menu2InputDelegate) {
+    function initialize(menu as Menu2 or Null, delegate as Menu2InputDelegate or Null) {
         WatchUi.BehaviorDelegate.initialize();
         _menu = menu;
         _delegate = delegate;
     }
 
     function onSelect() as Boolean {
-        WatchUi.switchToView(_menu, _delegate, WatchUi.SLIDE_IMMEDIATE);
+        var menu = _menu;
+        if (menu == null) {
+            WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
+        } else {
+            WatchUi.switchToView(menu, _delegate, WatchUi.SLIDE_IMMEDIATE);
+        }
         return true;
     }
 
