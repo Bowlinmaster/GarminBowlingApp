@@ -200,6 +200,9 @@ $nearEdgePreviews = 0
 
 foreach ($deviceEntry in $selectedDevices) {
     foreach ($scenarioEntry in $selectedScenarios) {
+        if ($scenarioEntry.devices -and $scenarioEntry.devices -notcontains $deviceEntry.id) {
+            continue
+        }
         $relativePath = Join-Path $deviceEntry.id ($scenarioEntry.id + ".png")
         $sourcePath = Join-Path $ImageRoot $relativePath
         $outputPath = Join-Path $OutputRoot $relativePath

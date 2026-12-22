@@ -343,8 +343,14 @@ if (!$SkipBuild) {
         -Device $selectedDevices
 }
 
+function Get-DeviceScenarios([string]$DeviceId) {
+    $baselineManifest.scenarios | Where-Object {
+        $selectedScenarios -contains $_.id -and (!$_.devices -or $_.devices -contains $DeviceId)
+    } | ForEach-Object { $_.id }
+}
+
 $plannedCaptures = foreach ($deviceId in $selectedDevices) {
-    foreach ($scenarioId in $selectedScenarios) {
+    foreach ($scenarioId in (Get-DeviceScenarios $deviceId)) {
         Join-Path $OutputRoot "$deviceId\$scenarioId.png"
     }
 }
@@ -367,7 +373,7 @@ foreach ($deviceId in $selectedDevices) {
         $deviceImage.Dispose()
     }
 
-    foreach ($scenarioId in $selectedScenarios) {
+    foreach ($scenarioId in (Get-DeviceScenarios $deviceId)) {
         $scenarioIndex = [Array]::IndexOf($scenarioIds, $scenarioId)
         & $launcherScript `
             -SdkPath $SdkPath `

@@ -9,36 +9,55 @@ class SavedGameDetailDelegate extends WatchUi.BehaviorDelegate {
     }
 
     function onNextPage() {
-        _view.nextPage();
+        if (!_view.movePinFrame(1)) { _view.nextPage(); }
         return true;
     }
 
     function onPreviousPage() {
-        _view.previousPage();
+        if (!_view.movePinFrame(-1)) { _view.previousPage(); }
         return true;
     }
 
     function onKey(event) {
         var key = event.getKey();
         if (key == WatchUi.KEY_UP) {
-            _view.previousPage();
+            if (!_view.movePinFrame(-1)) { _view.previousPage(); }
             return true;
         }
         if (key == WatchUi.KEY_DOWN) {
-            _view.nextPage();
+            if (!_view.movePinFrame(1)) { _view.nextPage(); }
             return true;
         }
 
+        if (key == WatchUi.KEY_START || key == WatchUi.KEY_ENTER) {
+            select();
+            return true;
+        }
         return false;
     }
 
     function onSelect() {
-        _view.nextPage();
+        // Physical Select and coordinate taps are handled separately.
+        return false;
+    }
+
+    function onTap(event) {
+        if (!_view.tapFrame(event.getCoordinates())) {
+            select();
+        }
         return true;
     }
 
+    private function select() {
+        if (!_view.movePinFrame(1) && !_view.browsePins(0)) {
+            _view.nextPage();
+        }
+    }
+
     function onBack() {
-        WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
+        if (!_view.exitPinBrowse()) {
+            WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
+        }
         return true;
     }
 }

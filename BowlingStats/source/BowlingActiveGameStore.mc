@@ -4,6 +4,7 @@ import Toybox.Time;
 
 const BOWLING_ACTIVE_GAME_STORAGE_KEY = "game.draft.v1";
 const BOWLING_ACTIVE_GAME_FORMAT_VERSION = 1;
+const BOWLING_ACTIVE_GAME_PIN_VERSION = 2;
 const BOWLING_ACTIVE_GAME_RECORD_SIZE = 18;
 const BOWLING_ACTIVE_GAME_MAX_ROLLS = 21;
 const BOWLING_ACTIVE_GAME_PIN_BYTES = 11;
@@ -25,16 +26,27 @@ class BowlingActiveGameStore {
 
         try {
             var record = []b;
-            record.add(BOWLING_ACTIVE_GAME_FORMAT_VERSION);
+            record.add(game.pinEntry ? BOWLING_ACTIVE_GAME_PIN_VERSION : BOWLING_ACTIVE_GAME_FORMAT_VERSION);
             record.add(rollCount);
             writeUInt32(record, updatedAt - BOWLING_ACTIVE_GAME_TIMESTAMP_EPOCH);
 
-            for (var byteIndex = 0; byteIndex < BOWLING_ACTIVE_GAME_PIN_BYTES; byteIndex++) {
-                var firstRollIndex = byteIndex * 2;
-                var firstPins = firstRollIndex < rollCount ? game.getRecordedPinsAt(firstRollIndex) : 0;
-                var secondRollIndex = firstRollIndex + 1;
-                var secondPins = secondRollIndex < rollCount ? game.getRecordedPinsAt(secondRollIndex) : 0;
-                record.add((firstPins & 0x0f) | ((secondPins & 0x0f) << 4));
+            if (game.pinEntry) {
+                for (var roll = 0; roll < rollCount; roll++) {
+                    var mask = game.getRecordedPinMaskAt(roll);
+                    if (mask == null) {
+                        return false;
+                    }
+                    record.add(mask & 0xff);
+                    record.add(mask >> 8);
+                }
+            } else {
+                for (var byteIndex = 0; byteIndex < BOWLING_ACTIVE_GAME_PIN_BYTES; byteIndex++) {
+                    var firstRollIndex = byteIndex * 2;
+                    var firstPins = firstRollIndex < rollCount ? game.getRecordedPinsAt(firstRollIndex) : 0;
+                    var secondRollIndex = firstRollIndex + 1;
+                    var secondPins = secondRollIndex < rollCount ? game.getRecordedPinsAt(secondRollIndex) : 0;
+                    record.add((firstPins & 0x0f) | ((secondPins & 0x0f) << 4));
+                }
             }
 
             record.add(checksum(record));
@@ -52,7 +64,11 @@ class BowlingActiveGameStore {
                 return null;
             }
             if (stored instanceof Lang.ByteArray) {
-                var decoded = decode(stored as Lang.ByteArray);
+                var record = stored as Lang.ByteArray;
+                if (record.size() > 0 && record[0] > BOWLING_ACTIVE_GAME_PIN_VERSION) {
+                    return null;
+                }
+                var decoded = decode(record);
                 if (decoded != null) {
                     return decoded;
                 }
@@ -74,6 +90,9 @@ class BowlingActiveGameStore {
     }
 
     private static function decode(record as Lang.ByteArray) as Lang.Dictionary or Null {
+        if (record.size() >= 7 && record[0] == BOWLING_ACTIVE_GAME_PIN_VERSION) {
+            return decodePinGame(record);
+        }
         if (record.size() != BOWLING_ACTIVE_GAME_RECORD_SIZE ||
             record[0] != BOWLING_ACTIVE_GAME_FORMAT_VERSION ||
             record[BOWLING_ACTIVE_GAME_RECORD_SIZE - 1] !=
@@ -111,6 +130,31 @@ class BowlingActiveGameStore {
         return {
             BOWLING_ACTIVE_GAME_MODEL => game,
             BOWLING_ACTIVE_GAME_UPDATED_AT => timestampOffset + BOWLING_ACTIVE_GAME_TIMESTAMP_EPOCH
+        };
+    }
+
+    private static function decodePinGame(record as Lang.ByteArray) as Lang.Dictionary or Null {
+        var count = record[1];
+        var end = record.size() - 1;
+        var timestamp = readUInt32(record, 2);
+        if (count < 1 || count > BOWLING_ACTIVE_GAME_MAX_ROLLS || end != 6 + count * 2 ||
+            timestamp > 0x7fffffff || record[end] != checksum(record.slice(0, end) as Lang.ByteArray)) {
+            return null;
+        }
+
+        var game = new BowlingGame();
+        game.pinEntry = true;
+        for (var offset = 6; offset < end; offset += 2) {
+            var down = record[offset] | (record[offset + 1] << 8);
+            var available = game.getAvailablePinMask();
+            if ((down & available) != down || !game.recordStandingPins(available ^ down)) {
+                return null;
+            }
+        }
+
+        return {
+            BOWLING_ACTIVE_GAME_MODEL => game,
+            BOWLING_ACTIVE_GAME_UPDATED_AT => timestamp + BOWLING_ACTIVE_GAME_TIMESTAMP_EPOCH
         };
     }
 

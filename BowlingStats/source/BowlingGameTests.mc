@@ -318,13 +318,21 @@ function testSavedGameStoreRollsOverToANewPage(logger) {
 }
 
 (:test)
-function testUnavailablePinEntryModeFallsBackToSimple(logger) {
+function testPinEntryModeFollowsDeviceAvailability(logger) {
     var app = $.getApp();
     app.setUsePinEntryMode(true);
-    var usesPinEntry = app.usePinEntryMode;
-    app.setUsePinEntryMode(false);
+    var supportsPinEntry = BowlingEntryLayoutProfiles.supportsPinEntry();
+    var selectedPinMode = app.usePinEntryMode == supportsPinEntry;
+    app.usePinEntryMode = false;
+    app.onStart(null);
+    var restoredPinMode = app.usePinEntryMode == supportsPinEntry;
 
-    return !usesPinEntry && app.getEntryModeLabel().equals(bowlingString(Rez.Strings.EntryModeSimple));
+    app.setUsePinEntryMode(false);
+    app.usePinEntryMode = true;
+    app.onStart(null);
+
+    return selectedPinMode && restoredPinMode && !app.usePinEntryMode &&
+        app.getEntryModeLabel().equals(bowlingString(Rez.Strings.EntryModeSimple));
 }
 
 (:test)
@@ -921,4 +929,55 @@ function buildPerfectGameStoreForTest(count as Number) as Lang.Array {
         0,
         count * 10
     ] as Lang.Array;
+}
+
+(:test)
+function testPinEntryDraftPreservesRackAndTenthFrameBonus(logger) {
+    var game = new BowlingGame();
+    game.pinEntry = true;
+    for (var roll = 0; roll < 10; roll++) {
+        game.recordStandingPins(0);
+    }
+    var leave = (1 << 5) | (1 << 9);
+    game.recordStandingPins(leave);
+    BowlingActiveGameStore.clearGame();
+    var saved = BowlingActiveGameStore.saveGameAt(game, 1770010000);
+    var draft = BowlingActiveGameStore.loadGame();
+    BowlingActiveGameStore.clearGame();
+    if (!saved || draft == null) {
+        return false;
+    }
+
+    var restored = draft[BOWLING_ACTIVE_GAME_MODEL] as BowlingGame;
+    return restored.pinEntry && !restored.isFreshRack() &&
+        restored.getAvailablePinMask() == leave &&
+        !restored.recordStandingPins(1) &&
+        restored.recordStandingPins(1 << 9) && restored.isGameComplete() &&
+        restored.getRecordedPinMaskAt(11) == (1 << 5) && restored.getScore() == 287;
+}
+
+(:test)
+function testSavedPinGameRetainsExactLeaves(logger) {
+    BowlingSavedGameStore.clearSavedGames();
+    var game = new BowlingGame();
+    game.pinEntry = true;
+    var ten = 1 << 9;
+    var six = 1 << 5;
+    game.recordStandingPins(six | ten);
+    game.recordStandingPins(ten);
+    while (!game.isGameComplete()) {
+        game.recordStandingPins(0);
+    }
+
+    var saved = BowlingSavedGameStore.saveGameAt(game, 1770010400);
+    var loaded = BowlingSavedGameStore.getSavedGame(0);
+    var newest = BowlingSavedGameStore.isNewestGame(game, 1770010400);
+    BowlingSavedGameStore.clearSavedGames();
+    if (!saved || loaded == null || !newest) {
+        return false;
+    }
+    var restored = loaded[BOWLING_SAVED_GAME_MODEL] as BowlingGame;
+    return restored.pinEntry && restored.getScore() == game.getScore() &&
+        restored.getRecordedPinMaskAt(0) == (BOWLING_FULL_RACK ^ (six | ten)) &&
+        restored.getRecordedPinMaskAt(1) == six;
 }

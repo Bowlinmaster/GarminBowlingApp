@@ -37,8 +37,8 @@ class BowlingVisualGalleryView extends WatchUi.View {
         dc.clear();
 
         var cellWidth = _width / 3;
-        var cellHeight = _height / 8;
-        for (var index = 0; index < 24; index++) {
+        var cellHeight = _height / 10;
+        for (var index = 0; index < 29; index++) {
             var column = index % 3;
             var row = (index / 3).toNumber();
             var centerX = (column * cellWidth) + (cellWidth / 2);
@@ -84,7 +84,12 @@ class BowlingVisualTestMenuDelegate extends WatchUi.BehaviorDelegate {
         "game-statistics-accuracy",
         "game-statistics-spares",
         "game-statistics-counts",
-        "discard-dialog"
+        "discard-dialog",
+        "pin-new-game",
+        "pin-second-ball",
+        "pin-tenth-frame",
+        "pin-review-frame",
+        "pin-review-tenth"
     ];
 
     function initialize(view as BowlingVisualGalleryView) {
@@ -253,6 +258,36 @@ class BowlingVisualTestMenuDelegate extends WatchUi.BehaviorDelegate {
             gameCountsView.nextPage();
             gameCountsView.nextPage();
             WatchUi.pushView(gameCountsView, new SavedGameDetailDelegate(gameCountsView), WatchUi.SLIDE_IMMEDIATE);
+        } else if (id.equals("pin-new-game") || id.equals("pin-second-ball") || id.equals("pin-tenth-frame")) {
+            var pinGame = new BowlingGame();
+            pinGame.pinEntry = true;
+            var leave = (1 << 5) | (1 << 9);
+            if (id.equals("pin-tenth-frame")) {
+                for (var roll = 0; roll < 10; roll++) {
+                    pinGame.recordStandingPins(0);
+                }
+            }
+            if (!id.equals("pin-new-game")) {
+                pinGame.recordStandingPins(leave);
+            }
+            var pinView = new PinEntryView(pinGame, method(:keepOpen), method(:keepOpen));
+            WatchUi.pushView(pinView, new PinEntryDelegate(pinView), WatchUi.SLIDE_IMMEDIATE);
+        } else if (id.equals("pin-review-frame") || id.equals("pin-review-tenth")) {
+            BowlingSavedGameStore.clearSavedGames();
+            var reviewGame = new BowlingGame();
+            reviewGame.pinEntry = true;
+            reviewGame.recordStandingPins((1 << 5) | (1 << 9));
+            reviewGame.recordStandingPins(1 << 9);
+            for (var frame = 1; frame < 9; frame++) {
+                reviewGame.recordStandingPins(0);
+            }
+            reviewGame.recordStandingPins(1 << 9);
+            reviewGame.recordStandingPins(0);
+            reviewGame.recordStandingPins(1 << 9);
+            BowlingSavedGameStore.saveGameAt(reviewGame, 1767227400);
+            var review = new SavedGameDetailView(0);
+            review.browsePins(id.equals("pin-review-tenth") ? 9 : 0);
+            WatchUi.pushView(review, new SavedGameDetailDelegate(review), WatchUi.SLIDE_IMMEDIATE);
         } else if (id.equals("discard-dialog")) {
             var confirmation = new WatchUi.Confirmation(bowlingString(Rez.Strings.DiscardCurrentGameConfirmation));
             WatchUi.pushView(confirmation, new BowlingVisualTestConfirmationDelegate(), WatchUi.SLIDE_IMMEDIATE);

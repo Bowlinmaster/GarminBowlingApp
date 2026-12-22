@@ -9,6 +9,10 @@ class SavedGameDetailView extends WatchUi.View {
     var _selectedIndex as Number;
     var _selectedGame as Lang.Dictionary or Null;
     var _page as Number;
+    private var _pinFrame as Number = -1;
+    private var _gridLeft as Number = 0;
+    private var _gridTop as Number = 0;
+    private var _cellWidth as Number = 0;
 
     function initialize(selectedIndex) {
         WatchUi.View.initialize();
@@ -30,6 +34,38 @@ class SavedGameDetailView extends WatchUi.View {
     function previousPage() as Void {
         _page = (_page + 4) % 5;
         WatchUi.requestUpdate();
+    }
+
+    function browsePins(frameIndex as Number) as Boolean {
+        if (_page != 0 || _selectedGame == null || !BowlingEntryLayoutProfiles.supportsPinEntry()) {
+            return false;
+        }
+        var game = _selectedGame[BOWLING_SAVED_GAME_MODEL] as BowlingGame;
+        if (!game.pinEntry) {
+            return false;
+        }
+        _pinFrame = frameIndex;
+        WatchUi.requestUpdate();
+        return true;
+    }
+
+    function movePinFrame(delta as Number) as Boolean {
+        return _pinFrame >= 0 && browsePins((_pinFrame + delta + 10) % 10);
+    }
+
+    function exitPinBrowse() as Boolean {
+        return _pinFrame >= 0 && browsePins(-1);
+    }
+
+    function tapFrame(point as Array<Number>) as Boolean {
+        var x = point[0] - _gridLeft;
+        var y = point[1] - _gridTop;
+        var stride = _pinFrame >= 0 ? 40 : 60;
+        if (_cellWidth == 0 || x < 0 || x >= _cellWidth * 5 || y < 0 || y >= stride * 2 ||
+            y % stride >= stride - 4) {
+            return false;
+        }
+        return browsePins((y / stride) * 5 + x / _cellWidth);
     }
 
     function onUpdate(dc) {
@@ -64,7 +100,13 @@ class SavedGameDetailView extends WatchUi.View {
 
         var scorecardTop = drawHeader(dc, savedGame, centerX, width, height);
         drawScorecard(dc, game, width, height, scorecardTop);
-        drawPosition(dc, centerX, height);
+        if (_pinFrame >= 0) {
+            drawPinRacks(dc, game.getFrame(_pinFrame), centerX, scorecardTop + 80);
+        } else if (game.pinEntry && BowlingEntryLayoutProfiles.supportsPinEntry()) {
+            drawCenteredText(dc, centerX, height - 38, Graphics.FONT_XTINY, bowlingString(Rez.Strings.ViewPins));
+        } else {
+            drawPosition(dc, centerX, height);
+        }
     }
 
     private function drawEmptyState(dc, centerX, centerY) {
@@ -104,7 +146,7 @@ class SavedGameDetailView extends WatchUi.View {
     private function drawScorecard(dc, game, width, height, top) {
         // Built-in font sizes vary sharply between MIP and AMOLED devices. Keep the
         // miniature scorecard proportional to the screen instead of the system font.
-        var rowHeight = width <= 280 ? height / 5 : height * 18 / 100;
+        var rowHeight = _pinFrame >= 0 ? 36 : (width <= 280 ? height / 5 : height * 18 / 100);
         var rowGap = width <= 280 ? 4 : 6;
         var gridBottom = top + (rowHeight * 2) + rowGap;
         var safeInset = BowlingScreenGeometry.getSafeInset(width, height);
@@ -126,6 +168,9 @@ class SavedGameDetailView extends WatchUi.View {
         var cellWidth = totalWidth / 5;
         var left = (width - (cellWidth * 5)) / 2;
 
+        _gridTop = top;
+        _gridLeft = left;
+        _cellWidth = cellWidth;
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         for (var frameIndex = 0; frameIndex < 10; frameIndex++) {
             var column = frameIndex % 5;
@@ -142,6 +187,12 @@ class SavedGameDetailView extends WatchUi.View {
         var scoreTop = y + headerHeight + rollHeight;
         var right = x + width - 1;
 
+        if (frameIndex == _pinFrame) {
+            dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_TRANSPARENT);
+            dc.fillRectangle(x, y, width, height);
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            dc.drawRectangle(x + 1, y + 1, width - 2, height - 2);
+        }
         dc.drawRectangle(x, y, width, height);
         dc.drawLine(x, y + headerHeight, right, y + headerHeight);
         dc.drawLine(x, scoreTop, right, scoreTop);
@@ -154,6 +205,48 @@ class SavedGameDetailView extends WatchUi.View {
         var score = game.getCumulativeScoreThrough(frameIndex);
         var scoreText = score == null ? "" : score.toString();
         drawScorecardText(dc, x, scoreTop, width, height - headerHeight - rollHeight, scoreText);
+    }
+
+    private function drawPinRacks(dc, frame as BowlingFrame, centerX as Number, top as Number) as Void {
+        var first = frame.rolls[0].pinMask as Number;
+        var count = frame.getRollCount();
+        var second = count > 1 ? frame.rolls[1].pinMask as Number : 0;
+        var third = count > 2 ? frame.rolls[2].pinMask as Number : 0;
+        if (count < 3) {
+            drawRack(dc, centerX, top, first, second, count == 1 ? "1" : "1-2");
+        } else if (first == BOWLING_FULL_RACK && second == BOWLING_FULL_RACK && third == BOWLING_FULL_RACK) {
+            drawRack(dc, centerX, top, first, 0, "1-3");
+        } else if (first == BOWLING_FULL_RACK && second != BOWLING_FULL_RACK) {
+            drawRack(dc, centerX - 48, top, first, 0, "1");
+            drawRack(dc, centerX + 48, top, second, third, "2-3");
+        } else {
+            drawRack(dc, centerX - 48, top, first, first == BOWLING_FULL_RACK ? 0 : second, "1-2");
+            drawRack(dc, centerX + 48, top, third, 0, "3");
+        }
+    }
+
+    private const PIN_X = [0, -11, 11, -22, 0, 22, -33, -11, 11, 33];
+    private const PIN_Y = [39, 26, 26, 13, 13, 13, 0, 0, 0, 0];
+
+    private function drawRack(dc, x as Number, top as Number, first as Number, second as Number, balls as String) as Void {
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        drawCenteredText(dc, x, top + 9, Graphics.FONT_XTINY,
+            Lang.format(bowlingString(Rez.Strings.PinRackBalls), [balls]));
+        for (var pin = 0; pin < 10; pin++) {
+            var bit = 1 << pin;
+            var px = x + PIN_X[pin];
+            var py = top + 29 + PIN_Y[pin];
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            if ((first & bit) != 0) {
+                dc.drawCircle(px, py, 5);
+            } else {
+                dc.fillCircle(px, py, 5);
+                if ((second & bit) != 0) {
+                    dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+                    dc.fillCircle(px, py, 3);
+                }
+            }
+        }
     }
 
     private function drawScorecardText(dc, x, y, width, height, text) {

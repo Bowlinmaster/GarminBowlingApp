@@ -36,6 +36,11 @@
     { "id": "game-statistics-accuracy", "label": "Single-game accuracy statistics" },
     { "id": "game-statistics-spares", "label": "Single-game spare statistics" },
     { "id": "game-statistics-counts", "label": "Single-game statistic counts" },
-    { "id": "discard-dialog", "label": "Discard confirmation" }
+    { "id": "discard-dialog", "label": "Discard confirmation" },
+    { "id": "pin-new-game", "label": "Pin entry with Strike focused", "devices": ["fenix7x"] },
+    { "id": "pin-second-ball", "label": "Pin entry with a 6â€“10 leave and Spare focused", "devices": ["fenix7x"] },
+    { "id": "pin-tenth-frame", "label": "Pin entry on the final ball of the tenth frame", "devices": ["fenix7x"] },
+    { "id": "pin-review-frame", "label": "Saved pin game with a partial pickup", "devices": ["fenix7x"] },
+    { "id": "pin-review-tenth", "label": "Saved tenth frame with two racks", "devices": ["fenix7x"] }
   ]
 }

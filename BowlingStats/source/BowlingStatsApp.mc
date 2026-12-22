@@ -6,7 +6,6 @@ class BowlingStatsApp extends Application.AppBase {
     const ENTRY_MODE_STORAGE_KEY = "entryMode";
     const ENTRY_MODE_SIMPLE = "simple";
     const ENTRY_MODE_PIN = "pin";
-    const PIN_ENTRY_AVAILABLE = false;
 
     var usePinEntryMode = false;
 
@@ -51,7 +50,7 @@ class BowlingStatsApp extends Application.AppBase {
 
     function buildSettingsMenu() as WatchUi.Menu2 {
         var menu = new WatchUi.Menu2({ :title => bowlingString(Rez.Strings.Settings) });
-        if (PIN_ENTRY_AVAILABLE) {
+        if (BowlingEntryLayoutProfiles.supportsPinEntry()) {
             var entryModeLabel = Lang.format(bowlingString(Rez.Strings.EntryModeFormat), [getEntryModeLabel()]);
             menu.addItem(new WatchUi.MenuItem(entryModeLabel, null, "togglemode", null));
         }
@@ -69,13 +68,14 @@ class BowlingStatsApp extends Application.AppBase {
     }
 
     function setUsePinEntryMode(value) {
-        usePinEntryMode = PIN_ENTRY_AVAILABLE && value;
+        usePinEntryMode = BowlingEntryLayoutProfiles.supportsPinEntry() && value;
         Application.Storage.setValue(ENTRY_MODE_STORAGE_KEY, usePinEntryMode ? ENTRY_MODE_PIN : ENTRY_MODE_SIMPLE);
     }
 
     private function loadSettings() {
         var entryMode = Application.Storage.getValue(ENTRY_MODE_STORAGE_KEY);
-        usePinEntryMode = PIN_ENTRY_AVAILABLE && entryMode == ENTRY_MODE_PIN;
+        usePinEntryMode = BowlingEntryLayoutProfiles.supportsPinEntry() &&
+            entryMode instanceof String && entryMode.equals(ENTRY_MODE_PIN);
     }
 
 }

@@ -51,4 +51,15 @@
     <string id="DiscardUnsavedGameConfirmation">Discard unsaved game?</string>
     <string id="DiscardCurrentGameConfirmation">Discard current game?</string>
     <string id="ReplaceCurrentGameConfirmation">Replace current game?</string>
+    <string id="PinFrameBall">Frame $1$ / Ball $2$</string>
+    <string id="PinStanding">Pins left standing</string>
+    <string id="PinPreview">Down: $1$ / Score: $2$</string>
+    <string id="PinStrike">Strike</string>
+    <string id="PinSpare">Spare</string>
+    <string id="PinDone">Done</string>
+    <string id="PinFinish">Save game</string>
+    <string id="PinRetry">Retry save</string>
+    <string id="PinDiscard">Discard</string>
+    <string id="ViewPins">Select to view pins</string>
+    <string id="PinRackBalls">Ball $1$</string>
 </strings>

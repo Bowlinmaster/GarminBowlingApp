@@ -75,6 +75,18 @@ class BowlingSavedGameStore {
                 return false;
             }
 
+            if (game.pinEntry) {
+                var detail = []b;
+                for (var roll = 0; roll < game.getRecordedRollCount(); roll++) {
+                    var mask = game.getRecordedPinMaskAt(roll);
+                    if (mask == null) { return false; }
+                    writeUInt16(detail, mask);
+                }
+                Application.Storage.setValue(pinDetailKey(sequence), detail);
+            } else {
+                Application.Storage.deleteValue(pinDetailKey(sequence));
+            }
+
             var updated = metadata.slice(0, metadata.size()) as Lang.Array;
             var previousOldest = updated[BOWLING_SAVED_GAMES_OLDEST_SEQUENCE_INDEX] as Number;
             var retainedCount = updated[BOWLING_SAVED_GAMES_COUNT_INDEX] as Number;
@@ -91,9 +103,16 @@ class BowlingSavedGameStore {
             Application.Storage.setValue(BOWLING_SAVED_GAMES_META_KEY, updated);
 
             var newOldest = updated[BOWLING_SAVED_GAMES_OLDEST_SEQUENCE_INDEX] as Number;
-            if (newOldest > previousOldest &&
-                (newOldest / BOWLING_SAVED_GAMES_PAGE_SIZE) > (previousOldest / BOWLING_SAVED_GAMES_PAGE_SIZE)) {
-                Application.Storage.deleteValue(pageKey(previousOldest / BOWLING_SAVED_GAMES_PAGE_SIZE));
+            try {
+                if (newOldest > previousOldest) {
+                    Application.Storage.deleteValue(pinDetailKey(previousOldest));
+                    if ((newOldest / BOWLING_SAVED_GAMES_PAGE_SIZE) >
+                        (previousOldest / BOWLING_SAVED_GAMES_PAGE_SIZE)) {
+                        Application.Storage.deleteValue(pageKey(previousOldest / BOWLING_SAVED_GAMES_PAGE_SIZE));
+                    }
+                }
+            } catch (cleanupError) {
+                // The save is already committed. Cleanup must not trigger a retry.
             }
             return true;
         } catch (ex) {
@@ -111,6 +130,7 @@ class BowlingSavedGameStore {
             var record = getRecordAtIndex(metadata, index);
             var decoded = record == null ? null : decodeByteRecord(record as Lang.ByteArray);
             if (decoded != null) {
+                restorePinDetail(decoded, sequenceForIndex(metadata, index));
                 return decoded;
             }
             if (!removeCorruptRecord(metadata, index)) {
@@ -160,7 +180,8 @@ class BowlingSavedGameStore {
         }
 
         for (var rollIndex = 0; rollIndex < rollCount; rollIndex++) {
-            if (savedGame.getRecordedPinsAt(rollIndex) != game.getRecordedPinsAt(rollIndex)) {
+            if (savedGame.getRecordedPinsAt(rollIndex) != game.getRecordedPinsAt(rollIndex) ||
+                (game.pinEntry && savedGame.getRecordedPinMaskAt(rollIndex) != game.getRecordedPinMaskAt(rollIndex))) {
                 return false;
             }
         }
@@ -335,6 +356,11 @@ class BowlingSavedGameStore {
                     BOWLING_SAVED_GAMES_PAGE_SIZE;
                 var lastPage = (metadata[BOWLING_SAVED_GAMES_NEXT_SEQUENCE_INDEX] as Number) /
                     BOWLING_SAVED_GAMES_PAGE_SIZE;
+                var first = metadata[BOWLING_SAVED_GAMES_OLDEST_SEQUENCE_INDEX] as Number;
+                var next = metadata[BOWLING_SAVED_GAMES_NEXT_SEQUENCE_INDEX] as Number;
+                for (var sequence = first; sequence <= next; sequence++) {
+                    Application.Storage.deleteValue(pinDetailKey(sequence));
+                }
                 for (var pageId = firstPage; pageId <= lastPage; pageId++) {
                     Application.Storage.deleteValue(pageKey(pageId));
                 }
@@ -633,7 +659,14 @@ class BowlingSavedGameStore {
                 if (replacement == null || !writeRecordAtSequence(sequence, replacement as Lang.ByteArray)) {
                     return false;
                 }
+                var detail = Application.Storage.getValue(pinDetailKey(sequence + 1));
+                if (detail == null) {
+                    Application.Storage.deleteValue(pinDetailKey(sequence));
+                } else {
+                    Application.Storage.setValue(pinDetailKey(sequence), detail);
+                }
             }
+            Application.Storage.deleteValue(pinDetailKey(oldNext - 1));
             var updated = metadata.slice(0, metadata.size()) as Lang.Array;
             updated[BOWLING_SAVED_GAMES_COUNT_INDEX] -= 1;
             updated[BOWLING_SAVED_GAMES_NEXT_SEQUENCE_INDEX] -= 1;
@@ -650,6 +683,36 @@ class BowlingSavedGameStore {
             return true;
         } catch (ex) {
             return false;
+        }
+    }
+
+    private static function pinDetailKey(sequence as Number) as String {
+        return "games.pins.v1." + sequence.toString();
+    }
+
+    private static function restorePinDetail(decoded as Lang.Dictionary, sequence as Number) as Void {
+        try {
+            var detail = Application.Storage.getValue(pinDetailKey(sequence));
+            var count = decoded[BOWLING_SAVED_GAME_ROLL_COUNT] as Number;
+            if (!(detail instanceof Lang.ByteArray) || detail.size() != count * 2) {
+                return;
+            }
+
+            var scoreGame = decoded[BOWLING_SAVED_GAME_MODEL] as BowlingGame;
+            var pinGame = new BowlingGame();
+            pinGame.pinEntry = true;
+            for (var roll = 0; roll < count; roll++) {
+                var down = detail[roll * 2] | (detail[roll * 2 + 1] << 8);
+                var available = pinGame.getAvailablePinMask();
+                if ((down & available) != down ||
+                    BowlingGame.countPins(down) != scoreGame.getRecordedPinsAt(roll) ||
+                    !pinGame.recordStandingPins(available ^ down)) {
+                    return;
+                }
+            }
+            decoded[BOWLING_SAVED_GAME_MODEL] = pinGame;
+        } catch (ex) {
+            // Scores remain readable if optional pin detail is unavailable.
         }
     }
 

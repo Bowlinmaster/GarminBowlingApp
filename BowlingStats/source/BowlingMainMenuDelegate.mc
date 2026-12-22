@@ -26,7 +26,7 @@ class BowlingMainMenuDelegate extends WatchUi.Menu2InputDelegate {
                 var confirmation = new WatchUi.Confirmation(bowlingString(Rez.Strings.ReplaceCurrentGameConfirmation));
                 WatchUi.pushView(confirmation, new BowlingReplaceGameConfirmationDelegate(self), WatchUi.SLIDE_IMMEDIATE);
             } else {
-                launchGame(new BowlingGame());
+                startNewGame();
             }
         } else if (id.equals("viewgames")) {
             var historyView = new BowlingHistoryMenuView();
@@ -77,7 +77,7 @@ class BowlingMainMenuDelegate extends WatchUi.Menu2InputDelegate {
         }
 
         removeResumeItem();
-        launchGame(new BowlingGame());
+        startNewGame();
     }
 
     private function resumeGame() as Void {
@@ -93,8 +93,20 @@ class BowlingMainMenuDelegate extends WatchUi.Menu2InputDelegate {
         launchGame(draft[BOWLING_ACTIVE_GAME_MODEL] as BowlingGame);
     }
 
+    private function startNewGame() as Void {
+        var game = new BowlingGame();
+        game.pinEntry = $.getApp().usePinEntryMode;
+        launchGame(game);
+    }
+
     private function launchGame(game as BowlingGame) as Void {
         _activeGame = game;
+        if (game.pinEntry) {
+            var pinView = new PinEntryView(game, method(:onGameComplete), method(:onDiscardUnsavedGame));
+            WatchUi.pushView(pinView, new PinEntryDelegate(pinView), WatchUi.SLIDE_IMMEDIATE);
+            return;
+        }
+
         var view = new SimpleEntryView(game, method(:onGameComplete), method(:onDiscardUnsavedGame));
         var delegate = new SimpleEntryDelegate(game, method(:onGameComplete));
         delegate.setView(view);

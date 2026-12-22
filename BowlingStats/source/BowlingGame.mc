@@ -1,8 +1,10 @@
 import Toybox.Lang;
 
+const BOWLING_FULL_RACK = 0x3ff;
+
 class BowlingThrow {
     var pins as Number;
-    // Reserved for future per-pin entry; score calculation only needs the count.
+    // Optional identity of the knocked-down pins.
     var pinMask as Number or Null;
 
     function initialize(pinCount as Number, knockedDownPinMask as Number or Null) {
@@ -106,6 +108,7 @@ class BowlingGame {
     var frames as Array<BowlingFrame>;
     var currentFrame as Number;
     var isComplete as Boolean;
+    var pinEntry as Boolean = false;
 
     function initialize() {
         frames = [] as Array<BowlingFrame>;
@@ -129,6 +132,69 @@ class BowlingGame {
         frames[currentFrame].addThrow(new BowlingThrow(pinCount, knockedDownPinMask));
         advanceIfNeeded();
         return true;
+    }
+
+    function isFreshRack() as Boolean {
+        var ball = getCurrentBallNumber();
+        if (ball == 1) {
+            return true;
+        }
+
+        var frame = frames[currentFrame];
+        if (ball == 2) {
+            return frame.isStrike();
+        }
+
+        return ball == 3 && (frame.isSpare() || (frame.isStrike() && frame.getPinsAt(1) == 10));
+    }
+
+    function getAvailablePinMask() as Number {
+        if (isFreshRack()) {
+            return BOWLING_FULL_RACK;
+        }
+
+        var available = BOWLING_FULL_RACK;
+        var frame = frames[currentFrame];
+        var start = frame.isStrike() ? 1 : 0;
+        for (var roll = start; roll < frame.rolls.size(); roll++) {
+            var mask = frame.rolls[roll].pinMask;
+            if (mask != null) {
+                available &= ~mask;
+            }
+        }
+        return available;
+    }
+
+    static function countPins(mask as Number) as Number {
+        var count = 0;
+        while (mask > 0) {
+            mask &= mask - 1;
+            count++;
+        }
+        return count;
+    }
+
+    function recordStandingPins(standing as Number) as Boolean {
+        if (isComplete) {
+            return false;
+        }
+        var available = getAvailablePinMask();
+        if ((standing & available) != standing) {
+            return false;
+        }
+        var down = available ^ standing;
+        return recordThrowWithPins(countPins(down), down);
+    }
+
+    function getRecordedPinMaskAt(index as Number) as Number or Null {
+        for (var frameIndex = 0; frameIndex < frames.size(); frameIndex++) {
+            var rolls = frames[frameIndex].rolls;
+            if (index >= 0 && index < rolls.size()) {
+                return rolls[index].pinMask;
+            }
+            index -= rolls.size();
+        }
+        return null;
     }
 
     function undoLastThrow() {

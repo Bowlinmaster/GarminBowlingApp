@@ -51,6 +51,11 @@ class BowlingEntryLayoutProfile {
 }
 
 class BowlingEntryLayoutProfiles {
+    static function supportsPinEntry() as Boolean {
+        var partNumber = System.getDeviceSettings().partNumber;
+        return partNumber != null && matchesPart(partNumber, ["006-B3907-00", "006-B3910-00"]);
+    }
+
     static function forDevice(width, height) {
         var settings = System.getDeviceSettings();
         var partNumber = settings.partNumber;
