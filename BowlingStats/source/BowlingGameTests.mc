@@ -981,3 +981,34 @@ function testSavedPinGameRetainsExactLeaves(logger) {
         restored.getRecordedPinMaskAt(0) == (BOWLING_FULL_RACK ^ (six | ten)) &&
         restored.getRecordedPinMaskAt(1) == six;
 }
+
+(:test)
+function testWhatsNewShowsOncePerNotice(logger) {
+    var app = $.getApp();
+    var key = BOWLING_WHATS_NEW_STORAGE_KEY;
+    var prior = Application.Storage.getValue(key);
+    try {
+        Application.Storage.deleteValue(key);
+        var view = app.getInitialView()[0];
+        if (!BowlingEntryLayoutProfiles.supportsPinEntry()) {
+            return !(view instanceof BowlingWhatsNewView);
+        }
+        if (!(view instanceof BowlingWhatsNewView)) {
+            return false;
+        }
+
+        view.onShow();
+        if (app.getInitialView()[0] instanceof BowlingWhatsNewView) {
+            return false;
+        }
+
+        Application.Storage.setValue(key, BOWLING_WHATS_NEW_NOTICE_ID - 1);
+        return app.getInitialView()[0] instanceof BowlingWhatsNewView;
+    } finally {
+        if (prior == null) {
+            Application.Storage.deleteValue(key);
+        } else {
+            Application.Storage.setValue(key, prior);
+        }
+    }
+}

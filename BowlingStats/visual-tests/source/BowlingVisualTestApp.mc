@@ -38,7 +38,7 @@ class BowlingVisualGalleryView extends WatchUi.View {
 
         var cellWidth = _width / 3;
         var cellHeight = _height / 10;
-        for (var index = 0; index < 29; index++) {
+        for (var index = 0; index < 30; index++) {
             var column = index % 3;
             var row = (index / 3).toNumber();
             var centerX = (column * cellWidth) + (cellWidth / 2);
@@ -89,7 +89,8 @@ class BowlingVisualTestMenuDelegate extends WatchUi.BehaviorDelegate {
         "pin-second-ball",
         "pin-tenth-frame",
         "pin-review-frame",
-        "pin-review-tenth"
+        "pin-review-tenth",
+        "whats-new-pin-entry"
     ];
 
     function initialize(view as BowlingVisualGalleryView) {
@@ -288,6 +289,8 @@ class BowlingVisualTestMenuDelegate extends WatchUi.BehaviorDelegate {
             var review = new SavedGameDetailView(0);
             review.browsePins(id.equals("pin-review-tenth") ? 9 : 0);
             WatchUi.pushView(review, new SavedGameDetailDelegate(review), WatchUi.SLIDE_IMMEDIATE);
+        } else if (id.equals("whats-new-pin-entry")) {
+            WatchUi.pushView(new BowlingWhatsNewView(null), null, WatchUi.SLIDE_IMMEDIATE);
         } else if (id.equals("discard-dialog")) {
             var confirmation = new WatchUi.Confirmation(bowlingString(Rez.Strings.DiscardCurrentGameConfirmation));
             WatchUi.pushView(confirmation, new BowlingVisualTestConfirmationDelegate(), WatchUi.SLIDE_IMMEDIATE);

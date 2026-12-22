@@ -62,4 +62,8 @@
     <string id="PinDiscard">Discard</string>
     <string id="ViewPins">Select to view pins</string>
     <string id="PinRackBalls">Ball $1$</string>
+    <string id="WhatsNewTitle">What's New</string>
+    <string id="WhatsNewPinEntry">Pin Entry is here</string>
+    <string id="WhatsNewEnablePinEntry">Settings &gt; Entry Mode &gt; Pin</string>
+    <string id="WhatsNewContinue">Continue</string>
 </strings>

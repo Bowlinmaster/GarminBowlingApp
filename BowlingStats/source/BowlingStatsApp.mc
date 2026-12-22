@@ -2,6 +2,10 @@ import Toybox.Application;
 import Toybox.Lang;
 import Toybox.WatchUi;
 
+const BOWLING_WHATS_NEW_STORAGE_KEY = "whatsNew.lastShown";
+// Increment when a new startup announcement is published.
+const BOWLING_WHATS_NEW_NOTICE_ID = 1;
+
 class BowlingStatsApp extends Application.AppBase {
     const ENTRY_MODE_STORAGE_KEY = "entryMode";
     const ENTRY_MODE_SIMPLE = "simple";
@@ -33,7 +37,23 @@ class BowlingStatsApp extends Application.AppBase {
         }
 
         var menu = buildMainMenu(draft != null);
-        return [menu, new $.BowlingMainMenuDelegate(menu, draft)];
+        var delegate = new $.BowlingMainMenuDelegate(menu, draft);
+        if (shouldShowWhatsNew()) {
+            return [new BowlingWhatsNewView(BOWLING_WHATS_NEW_NOTICE_ID), new BowlingWhatsNewDelegate(menu, delegate)];
+        }
+        return [menu, delegate];
+    }
+
+    private function shouldShowWhatsNew() as Boolean {
+        if (!BowlingEntryLayoutProfiles.supportsPinEntry()) {
+            return false;
+        }
+        try {
+            var lastShown = Application.Storage.getValue(BOWLING_WHATS_NEW_STORAGE_KEY);
+            return !(lastShown instanceof Number) || lastShown < BOWLING_WHATS_NEW_NOTICE_ID;
+        } catch (ex) {
+            return false;
+        }
     }
 
     function buildMainMenu(hasDraft as Boolean) as WatchUi.Menu2 {
