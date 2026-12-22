@@ -37,12 +37,12 @@
     { "id": "game-statistics-spares", "label": "Single-game spare statistics" },
     { "id": "game-statistics-counts", "label": "Single-game statistic counts" },
     { "id": "discard-dialog", "label": "Discard confirmation" },
-    { "id": "pin-new-game", "label": "Pin entry with Strike focused", "devices": ["fenix7x"] },
-    { "id": "pin-second-ball", "label": "Pin entry with a 6â€“10 leave and Spare focused", "devices": ["fenix7x"] },
-    { "id": "pin-tenth-frame", "label": "Pin entry on the final ball of the tenth frame", "devices": ["fenix7x"] },
-    { "id": "pin-review-frame", "label": "Saved pin game with a partial pickup", "devices": ["fenix7x"] },
-    { "id": "pin-review-tenth", "label": "Saved tenth frame with two racks", "devices": ["fenix7x"] },
-    { "id": "whats-new-pin-entry", "label": "Pin Entry startup announcement", "devices": ["fenix7x"] },
-    { "id": "pin-completed-game", "label": "Pin Entry completed scorecard", "devices": ["fenix7x"] }
+    { "id": "pin-new-game", "label": "Pin entry with Strike focused", "devices": ["fr255s", "fenix7s", "fenix7", "fenix7x", "fr265s", "fr265", "fr970"] },
+    { "id": "pin-second-ball", "label": "Pin entry with a 6â€“10 leave and Spare focused", "devices": ["fr255s", "fenix7s", "fenix7", "fenix7x", "fr265s", "fr265", "fr970"] },
+    { "id": "pin-tenth-frame", "label": "Pin entry on the final ball of the tenth frame", "devices": ["fr255s", "fenix7s", "fenix7", "fenix7x", "fr265s", "fr265", "fr970"] },
+    { "id": "pin-review-frame", "label": "Saved pin game with a partial pickup", "devices": ["fr255s", "fenix7s", "fenix7", "fenix7x", "fr265s", "fr265", "fr970"] },
+    { "id": "pin-review-tenth", "label": "Saved tenth frame with two racks", "devices": ["fr255s", "fenix7s", "fenix7", "fenix7x", "fr265s", "fr265", "fr970"] },
+    { "id": "whats-new-pin-entry", "label": "Pin Entry startup announcement", "devices": ["fr255s", "fenix7s", "fenix7", "fenix7x", "fr265s", "fr265", "fr970"] },
+    { "id": "pin-completed-game", "label": "Pin Entry completed scorecard", "devices": ["fr255s", "fenix7s", "fenix7", "fenix7x", "fr265s", "fr265", "fr970"] }
   ]
 }

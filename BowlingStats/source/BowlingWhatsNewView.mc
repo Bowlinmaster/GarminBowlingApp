@@ -28,10 +28,11 @@ class BowlingWhatsNewView extends WatchUi.View {
         dc.clear();
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         var align = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
-        dc.drawText(x, y - 54, Graphics.FONT_SMALL, bowlingString(Rez.Strings.WhatsNewTitle), align);
-        dc.drawText(x, y - 12, Graphics.FONT_XTINY, bowlingString(Rez.Strings.WhatsNewPinEntry), align);
-        dc.drawText(x, y + 13, Graphics.FONT_XTINY, bowlingString(Rez.Strings.WhatsNewEnablePinEntry), align);
-        dc.drawText(x, y + 56, Graphics.FONT_XTINY, bowlingString(Rez.Strings.WhatsNewContinue), align);
+        var height = dc.getHeight();
+        dc.drawText(x, y - 54 * height / 280, Graphics.FONT_SMALL, bowlingString(Rez.Strings.WhatsNewTitle), align);
+        dc.drawText(x, y - 12 * height / 280, Graphics.FONT_XTINY, bowlingString(Rez.Strings.WhatsNewPinEntry), align);
+        dc.drawText(x, y + 13 * height / 280, Graphics.FONT_XTINY, bowlingString(Rez.Strings.WhatsNewEnablePinEntry), align);
+        dc.drawText(x, y + 56 * height / 280, Graphics.FONT_XTINY, bowlingString(Rez.Strings.WhatsNewContinue), align);
     }
 }
 

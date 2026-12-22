@@ -52,8 +52,10 @@ class BowlingEntryLayoutProfile {
 
 class BowlingEntryLayoutProfiles {
     static function supportsPinEntry() as Boolean {
-        var partNumber = System.getDeviceSettings().partNumber;
-        return partNumber != null && matchesPart(partNumber, ["006-B3907-00", "006-B3910-00"]);
+        var settings = System.getDeviceSettings();
+        // All current manifest products with a mapped layout have touch or
+        // dedicated navigation buttons. Keep unknown products out by default.
+        return forPartNumber(settings.partNumber) != null;
     }
 
     static function forDevice(width, height) {

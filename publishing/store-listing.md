@@ -3,7 +3,7 @@
 ## App Details
 
 - **Name:** Bowling Stats
-- **Version:** 1.3.0
+- **Version:** 1.4.0
 - **Application type:** Device App
 - **Language:** English
 - **Category:** Select the closest bowling or sports category offered by the
@@ -51,21 +51,19 @@ Bowling Stats does not require an account or network connection. Game history
 and settings remain on the watch unless the app is removed or its saved data is
 cleared.
 
-This release supports simple pin-count entry. Individual standing-pin selection
-is planned for a future version.
+Choose Simple Entry or Pin Entry in Settings. Pin Entry records individual
+standing pins using touch or the navigation buttons available on your watch.
 
 ## What's New
 
-New in version 1.3.0:
+New in version 1.4.0:
 
-- Added automatic recovery for unfinished games, saving progress after every
-  confirmed roll
-- Added a Resume Game option and confirmation before replacing an unfinished
-  game
-- Added individual-game +/- relative to a score of 200
-- Added total pinfall and +/- relative to a 200 average for bowling series
-- Improved screen restoration after notifications, daily summaries, and other
-  system interruptions
+- Added Pin Entry for supported watches. Enable it in Settings to record which
+  pins remain standing, with quick Strike and Spare actions.
+- Added frame-by-frame pin review for games saved in Pin Entry, including
+  side-by-side racks when needed in the tenth frame.
+- Added the full scorecard to the finish and save-retry screens in both entry modes.
+- Added a one-time What's New notice and an option to reopen it in Settings.
 
 ## Store Links
 

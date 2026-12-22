@@ -383,12 +383,19 @@ foreach ($deviceId in $selectedDevices) {
         Start-Sleep -Milliseconds ([Math]::Max(2000, $TransitionDelayMilliseconds))
 
         $panel = Get-SimulatorPanel
-        for ($menuIndex = 0; $menuIndex -lt $scenarioIndex; $menuIndex++) {
-            Invoke-NextMenuItem `
+        $reverse = $scenarioIndex -gt ($scenarioIds.Count / 2) -and
+            @($simulatorMetadata.keys | Where-Object { $_.id -eq "up" }).Count -gt 0
+        $steps = if ($reverse) { $scenarioIds.Count - $scenarioIndex } else { $scenarioIndex }
+        for ($menuIndex = 0; $menuIndex -lt $steps; $menuIndex++) {
+            if ($reverse) {
+                Invoke-DeviceButton -Panel $panel -SimulatorMetadata $simulatorMetadata -ImageWidth $imageWidth -ImageHeight $imageHeight -ButtonId "up"
+            } else {
+                Invoke-NextMenuItem `
                 -Panel $panel `
                 -SimulatorMetadata $simulatorMetadata `
                 -ImageWidth $imageWidth `
                 -ImageHeight $imageHeight
+            }
             Start-Sleep -Milliseconds 150
             $panel = Get-SimulatorPanel
         }

@@ -11,6 +11,8 @@ class SavedGameDetailView extends WatchUi.View {
     var _page as Number;
     private var _pinFrame as Number = -1;
     private var _gridLeft as Number = 0;
+    private var _rowStride as Number = 60;
+    private var _rowGap as Number = 4;
     private var _gridTop as Number = 0;
     private var _cellWidth as Number = 0;
 
@@ -60,9 +62,9 @@ class SavedGameDetailView extends WatchUi.View {
     function tapFrame(point as Array<Number>) as Boolean {
         var x = point[0] - _gridLeft;
         var y = point[1] - _gridTop;
-        var stride = _pinFrame >= 0 ? 40 : 60;
+        var stride = _rowStride;
         if (_cellWidth == 0 || x < 0 || x >= _cellWidth * 5 || y < 0 || y >= stride * 2 ||
-            y % stride >= stride - 4) {
+            y % stride >= stride - _rowGap) {
             return false;
         }
         return browsePins((y / stride) * 5 + x / _cellWidth);
@@ -99,12 +101,14 @@ class SavedGameDetailView extends WatchUi.View {
         }
 
         var scorecardTop = drawHeader(dc, savedGame, centerX, width, height);
-        var rowHeight = _pinFrame >= 0 ? 36 : (width <= 280 ? height / 5 : height * 18 / 100);
+        var rowHeight = _pinFrame >= 0 ? height * 36 / 280 : (width <= 280 ? height / 5 : height * 18 / 100);
+        _rowGap = width <= 280 ? 4 : 6;
+        _rowStride = rowHeight + _rowGap;
         _gridTop = scorecardTop;
         _cellWidth = BowlingScorecard.draw(dc, game, width, height, scorecardTop, rowHeight, _pinFrame);
         _gridLeft = (width - _cellWidth * 5) / 2;
         if (_pinFrame >= 0) {
-            drawPinRacks(dc, game.getFrame(_pinFrame), centerX, scorecardTop + 80);
+            drawPinRacks(dc, game.getFrame(_pinFrame), centerX, scorecardTop + _rowStride * 2);
         } else if (game.pinEntry && BowlingEntryLayoutProfiles.supportsPinEntry()) {
             drawCenteredText(dc, centerX, height - 38, Graphics.FONT_XTINY, bowlingString(Rez.Strings.ViewPins));
         } else {
@@ -147,6 +151,7 @@ class SavedGameDetailView extends WatchUi.View {
     }
 
     private function drawPinRacks(dc, frame as BowlingFrame, centerX as Number, top as Number) as Void {
+        var rackOffset = dc.getWidth() < 240 ? 39 : 48;
         var first = frame.rolls[0].pinMask as Number;
         var count = frame.getRollCount();
         var second = count > 1 ? frame.rolls[1].pinMask as Number : 0;
@@ -156,11 +161,11 @@ class SavedGameDetailView extends WatchUi.View {
         } else if (first == BOWLING_FULL_RACK && second == BOWLING_FULL_RACK && third == BOWLING_FULL_RACK) {
             drawRack(dc, centerX, top, first, 0, "1-3");
         } else if (first == BOWLING_FULL_RACK && second != BOWLING_FULL_RACK) {
-            drawRack(dc, centerX - 48, top, first, 0, "1");
-            drawRack(dc, centerX + 48, top, second, third, "2-3");
+            drawRack(dc, centerX - rackOffset, top, first, 0, "1");
+            drawRack(dc, centerX + rackOffset, top, second, third, "2-3");
         } else {
-            drawRack(dc, centerX - 48, top, first, first == BOWLING_FULL_RACK ? 0 : second, "1-2");
-            drawRack(dc, centerX + 48, top, third, 0, "3");
+            drawRack(dc, centerX - rackOffset, top, first, first == BOWLING_FULL_RACK ? 0 : second, "1-2");
+            drawRack(dc, centerX + rackOffset, top, third, 0, "3");
         }
     }
 
@@ -173,8 +178,8 @@ class SavedGameDetailView extends WatchUi.View {
             Lang.format(bowlingString(Rez.Strings.PinRackBalls), [balls]));
         for (var pin = 0; pin < 10; pin++) {
             var bit = 1 << pin;
-            var px = x + PIN_X[pin];
-            var py = top + 29 + PIN_Y[pin];
+            var px = x + PIN_X[pin] * (dc.getWidth() < 240 ? 240 : 280) / 280;
+            var py = top + 29 + PIN_Y[pin] * (dc.getHeight() < 260 ? dc.getHeight() : 280) / 280;
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
             if ((first & bit) != 0) {
                 dc.drawCircle(px, py, 5);

@@ -86,7 +86,7 @@ class BowlingScorecard {
         drawScorecardText(dc, x, scoreTop, width, height - headerHeight - rollHeight, scoreText);
     }
 
-    private static function drawScorecardText(dc, x, y, width, height, text) {
+    static function drawScorecardText(dc, x, y, width, height, text) {
         if (text.equals("")) {
             return;
         }

@@ -2,6 +2,7 @@ param(
     [string]$SdkPath,
     [string]$DeveloperKey = $env:GARMIN_DEVELOPER_KEY,
     [switch]$RunTests,
+    [string[]]$TestDevice = @("fenix7x"),
     [switch]$Package
 )
 
@@ -74,16 +75,20 @@ foreach ($deviceId in $representatives) {
     }
 }
 
-$testOutput = Join-Path $projectRoot "bin\compat-tests.prg"
-& $monkeyc -f (Join-Path $projectRoot "monkey.jungle") -d fenix7x -o $testOutput -y $DeveloperKey -t -w -l 1
-if ($LASTEXITCODE -ne 0) {
-    throw "Unit-test build failed."
-}
-
 if ($RunTests) {
-    & $monkeydo $testOutput fenix7x /t
-    if ($LASTEXITCODE -ne 0) {
-        throw "Unit tests failed."
+    foreach ($deviceId in $TestDevice) {
+        if ($productIds -notcontains $deviceId) {
+            throw "Test device '$deviceId' is not in the manifest."
+        }
+        $testOutput = Join-Path $projectRoot "bin\compat-tests-$deviceId.prg"
+        & $monkeyc -f (Join-Path $projectRoot "monkey.jungle") -d $deviceId -o $testOutput -y $DeveloperKey -t -w -l 1
+        if ($LASTEXITCODE -ne 0) {
+            throw "Unit-test build failed for $deviceId."
+        }
+        & $monkeydo $testOutput $deviceId /t
+        if ($LASTEXITCODE -ne 0) {
+            throw "Unit tests failed for $deviceId."
+        }
     }
 }
 

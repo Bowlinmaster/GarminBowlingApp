@@ -19,6 +19,15 @@ class PinEntryView extends WatchUi.View {
     private var _focus as Number = 0;
     private var _initialFocus as Number = 0;
     private var _center as Number = 140;
+    private var _height as Number = 280;
+
+    private function compactSize(value as Number) as Number {
+        return value * (_height < 280 ? _height : 280) / 280;
+    }
+
+    private function screenY(y as Number) as Number {
+        return y * _height / 280;
+    }
     private var _saveFailed as Boolean = false;
     private var _draftFailed as Boolean = false;
     private var _discardRequested as Boolean = false;
@@ -133,25 +142,25 @@ class PinEntryView extends WatchUi.View {
         var x = point[0];
         var y = point[1];
         if (_game.isGameComplete()) {
-            if (x >= _center - 65 && x <= _center + 65 && y >= 197 && y <= 227) {
+            if (x >= _center - 65 && x <= _center + 65 && (y - BowlingScorecard.finishActionY(_height)).abs() <= compactSize(15)) {
                 activate();
-            } else if (_saveFailed && x >= _center - 65 && x <= _center + 65 && y >= 228 && y <= 255) {
+            } else if (_saveFailed && x >= _center - 65 && x <= _center + 65 && (y - BowlingScorecard.discardActionY(_height)).abs() <= compactSize(15)) {
                 discard();
             }
             return;
         }
         for (var pin = 1; pin <= 10; pin++) {
-            var dx = x - (_center + PIN_X[pin - 1]);
-            var dy = y - (70 + PIN_Y[pin - 1]);
-            if (isAvailable(pin) && dx * dx + dy * dy <= PIN_RADIUS * PIN_RADIUS) {
+            var dx = x - (_center + compactSize(PIN_X[pin - 1]));
+            var dy = y - screenY(70 + PIN_Y[pin - 1]);
+            if (isAvailable(pin) && dx * dx + dy * dy <= compactSize(PIN_RADIUS) * compactSize(PIN_RADIUS)) {
                 _focus = pin;
                 activate();
                 return;
             }
         }
-        if (y >= 207 && y <= 239) {
+        if ((y - screenY(223)).abs() <= compactSize(15)) {
             var offset = x - _center;
-            if ((offset >= -83 && offset <= -5) || (offset >= 5 && offset <= 83)) {
+            if ((offset >= -compactSize(83) && offset <= -compactSize(5)) || (offset >= compactSize(5) && offset <= compactSize(83))) {
                 _focus = offset < 0 ? SHORTCUT : DONE;
                 activate();
             }
@@ -160,6 +169,7 @@ class PinEntryView extends WatchUi.View {
 
     function onUpdate(dc as Dc) as Void {
         _center = dc.getWidth() / 2;
+        _height = dc.getHeight();
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
 
@@ -171,52 +181,57 @@ class PinEntryView extends WatchUi.View {
                 drawAction(dc, _center, BowlingScorecard.discardActionY(dc.getHeight()), 130, bowlingString(Rez.Strings.PinDiscard), false);
             }
         } else {
-            drawText(dc, _center, 38, Lang.format(bowlingString(Rez.Strings.PinFrameBall),
+            drawText(dc, _center, screenY(38), Lang.format(bowlingString(Rez.Strings.PinFrameBall),
                 [_game.getCurrentFrameNumber(), _game.getCurrentBallNumber()]));
-            drawText(dc, _center, 63, bowlingString(Rez.Strings.PinStanding));
+            drawText(dc, _center, screenY(63), bowlingString(Rez.Strings.PinStanding));
             for (var pin = 1; pin <= 10; pin++) {
                 drawPin(dc, pin);
             }
             var pinsDown = BowlingGame.countPins(_available ^ _standing);
             var score = _game.getPotentialScoreForCurrentThrow(pinsDown);
-            drawText(dc, _center, 198, Lang.format(bowlingString(Rez.Strings.PinPreview),
+            drawText(dc, _center, screenY(198), Lang.format(bowlingString(Rez.Strings.PinPreview),
                 [pinsDown, score == null ? "-" : score]));
-            drawAction(dc, _center - 44, 223, 78,
+            drawAction(dc, _center - compactSize(44), screenY(223), compactSize(78),
                 bowlingString(_game.isFreshRack() ? Rez.Strings.PinStrike : Rez.Strings.PinSpare),
                 _focus == SHORTCUT);
-            drawAction(dc, _center + 44, 223, 78, bowlingString(Rez.Strings.PinDone), _focus == DONE);
+            drawAction(dc, _center + compactSize(44), screenY(223), compactSize(78), bowlingString(Rez.Strings.PinDone), _focus == DONE);
         }
 
         if (_draftFailed && !_game.isGameComplete()) {
-            drawText(dc, _center, 254, bowlingString(Rez.Strings.SaveFailed));
+            drawText(dc, _center, screenY(254), bowlingString(Rez.Strings.SaveFailed));
         }
     }
 
     private function drawPin(dc as Dc, pin as Number) as Void {
-        var x = _center + PIN_X[pin - 1];
-        var y = 70 + PIN_Y[pin - 1];
+        var x = _center + compactSize(PIN_X[pin - 1]);
+        var y = screenY(70 + PIN_Y[pin - 1]);
         var standing = (_standing & (1 << (pin - 1))) != 0;
         dc.setColor(isAvailable(pin) ? Graphics.COLOR_WHITE : Graphics.COLOR_DK_GRAY, Graphics.COLOR_TRANSPARENT);
         if (standing) {
-            dc.fillCircle(x, y, 10);
+            dc.fillCircle(x, y, compactSize(10));
         } else {
-            dc.drawCircle(x, y, 10);
+            dc.drawCircle(x, y, compactSize(10));
         }
         if (_focus == pin) {
-            dc.drawCircle(x, y, PIN_RADIUS);
+            dc.drawCircle(x, y, compactSize(PIN_RADIUS));
         }
         dc.setColor(standing ? Graphics.COLOR_BLACK : (isAvailable(pin) ? Graphics.COLOR_WHITE : Graphics.COLOR_DK_GRAY),
             Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x, y, Graphics.FONT_XTINY, pin.toString(), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        if (dc.getFontHeight(Graphics.FONT_XTINY) > 20) {
+            BowlingScorecard.drawScorecardText(dc, x - 9, y - 8, 18, 16, pin.toString());
+        } else {
+            dc.drawText(x, y, Graphics.FONT_XTINY, pin.toString(), Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        }
     }
 
     private function drawAction(dc as Dc, x as Number, y as Number, width as Number, label as String, focused as Boolean) as Void {
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        var halfHeight = compactSize(15);
         if (focused) {
-            dc.fillRectangle(x - width / 2, y - 15, width, 30);
+            dc.fillRectangle(x - width / 2, y - halfHeight, width, halfHeight * 2);
             dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
         } else {
-            dc.drawRectangle(x - width / 2, y - 15, width, 30);
+            dc.drawRectangle(x - width / 2, y - halfHeight, width, halfHeight * 2);
         }
         dc.drawText(x, y, Graphics.FONT_XTINY, label, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
