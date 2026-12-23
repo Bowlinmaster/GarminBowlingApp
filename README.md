@@ -6,18 +6,22 @@ frame, and save completed games for later review and statistical analysis.
 
 <p align="center">
   <img src="publishing/screenshots/fr970/00-main-menu.jpg" alt="Bowling Stats main menu" width="220">
-  <img src="publishing/screenshots/fr970/02-score-preview.jpg" alt="Entering a roll with a live score preview" width="220">
-  <img src="publishing/screenshots/fr970/06-game-detail.jpg" alt="A completed game scorecard" width="220">
+  <img src="BowlingStats/visual-baselines/fenix7x/pin-second-ball.png" alt="Pin Entry showing the pins left standing" width="220">
+  <img src="BowlingStats/visual-baselines/fenix7x/pin-review-tenth.png" alt="Saved tenth-frame scorecard with two pin decks" width="220">
 </p>
 
 ## How It Works
 
-1. Select **Start New Game** from the main menu.
-2. Choose the number of pins knocked down on each roll and confirm the entry.
-3. Follow the scorecard as the app handles strikes, spares, open frames, and
-   the extra rolls in the tenth frame.
-4. Confirm the completed game to save it on the watch.
-5. Open **View Games** to review individual scorecards, series, and statistics.
+1. Choose an entry mode in **Settings → Entry Mode**. **Simple** records the
+   number of pins knocked down. **Pin** records which pins are still standing.
+2. Select **Start New Game**. In Pin Entry, mark the pins left after the first
+   shot. On the next shot, toggle off any pins you knocked down. Select **Done**
+   to record the roll, or use **Strike** and **Spare** when available.
+3. Review the final score and all ten frames, then save the game.
+4. Open **View Games** to review scorecards, series, and statistics. On a saved
+   Pin Entry scorecard, press **Start/Select** to open pin review or tap a frame.
+   Use **Up/Down** or swipe to browse frames where your watch supports those
+   controls.
 
 The score entry screen shows the pending roll and its potential score before
 the roll is confirmed. The available pin count is constrained by the pins still
@@ -30,12 +34,15 @@ confirmation before the existing game is replaced.
 
 ## Features
 
-- Frame-by-frame ten-pin bowling score entry
+- Simple pin-count entry and individual standing-pin entry, with quick Strike
+  and Spare actions
 - Automatic strike, spare, open-frame, and tenth-frame scoring
 - Live roll and potential-score previews before confirmation
 - Automatic recovery of an unfinished game after an app restart
 - Saved history for up to 500 detailed games
-- Complete scorecard review for individual games
+- Full scorecard before saving or retrying a save in either entry mode
+- Frame-by-frame pin review for games saved in Pin Entry, with side-by-side
+  racks when needed in the tenth frame
 - Statistics across all games, bowling series, and individual games
 - Average score, high and low games, and first-ball average
 - Individual-game and series `+/-` relative to a 200 average, with total
@@ -44,9 +51,10 @@ confirmation before the existing game is replaced.
   rates with made/attempt counts
 - Open-frame totals and other supporting game statistics
 - Automatic grouping of games played close together into a bowling series
-- Button controls on all supported devices and touch input where available
+- Touch and button controls according to the watch’s capabilities
 - Device-specific layouts for round, semi-round, and rectangular displays
 - On-watch settings with confirmation before clearing saved game data
+- A one-time What’s New notice that you can reopen from Settings
 
 ## Data And Privacy
 
@@ -75,8 +83,8 @@ additional devices are welcome through
 
 ## Current Limitations
 
-- The implemented entry mode records the number of pins knocked down per roll.
-  Selecting the specific standing pins is planned but not yet available.
+- Pin review requires a game saved with individual pin data. Simple Entry and
+  older score-only games still have scorecards.
 - Saved data remains local to the watch and is not synchronized between devices.
 - Layout support is intentionally enabled per device after compatibility and
   visual checks are completed.
@@ -133,6 +141,9 @@ simulator is running:
     -RunTests `
     -Package
 ```
+
+With `-RunTests`, the suite runs on `fenix7x` by default. Pass
+`-TestDevice fenix7x,fr255s,fr265` to run it on multiple simulator models.
 
 UI changes should also be checked against the committed visual baselines. For
 example, this command captures and compares the fenix 7X scenarios:
